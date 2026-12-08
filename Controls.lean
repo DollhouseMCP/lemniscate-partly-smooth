@@ -1,6 +1,7 @@
 import LemniscateDyadic.Spec
 import LemniscateDyadic.Final
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
+import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 open MeasureTheory QuadraticPi OAI.PiExponent LemniscateDyadic
@@ -42,6 +43,84 @@ example (N : ℕ) :
       |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (2 : ℝ) ^ n| <
         (2 : ℝ) ^ (-(n : ℝ)) :=
   ⟨N, le_rfl, Binary.sharp _ N⟩
+
+-- Scaled Dirichlet approximation on the written dyadic denominator.
+private theorem dirichlet_at_dyadic_index (x : ℝ) (n : ℕ)
+    (δ : ℝ) (hδ : 0 ≤ δ) (hδ1 : δ < 1) :
+    ∃ p : ℤ, ∃ f : ℕ, 0 < f ∧
+      (f : ℝ) ≤ ((f * 2 ^ n : ℕ) : ℝ) ^ δ ∧
+      |x - (p : ℝ) / ((f * 2 ^ n : ℕ) : ℝ)| < ((f * 2 ^ n : ℕ) : ℝ) ^ (-(1 + δ)) := by
+  let X := (2 : ℝ) ^ n
+  have hX : 1 ≤ X := one_le_pow₀ (by norm_num)
+  have hX0 : 0 < X := zero_lt_one.trans_le hX
+  let Y := X ^ (δ / (1 - δ))
+  have hY : 1 ≤ Y := Real.one_le_rpow hX (div_nonneg hδ (by linarith))
+  let M := ⌊Y⌋₊
+  have hM : 0 < M := Nat.succ_le_iff.mp (Nat.le_floor (by simpa using hY))
+  obtain ⟨p, f, hf, hfM, hclose⟩ := Real.exists_int_int_abs_mul_sub_le (X * x) hM
+  let c := f.toNat
+  have hc : 0 < c := by dsimp [c]; omega
+  have hcF : (c : ℝ) = (f : ℝ) := by exact_mod_cast Int.toNat_of_nonneg hf.le
+  have hcR : 0 < (c : ℝ) := by exact_mod_cast hc
+  have hcM : c ≤ M := by dsimp [c]; omega
+  have hcY : (c : ℝ) ≤ Y := (by exact_mod_cast hcM : (c : ℝ) ≤ M).trans
+    (Nat.floor_le (zero_lt_one.trans_le hY).le)
+  have hce := Real.rpow_le_rpow hcR.le hcY (show 0 ≤ 1 - δ by linarith)
+  have hYpow : Y ^ (1 - δ) = X ^ δ := by
+    dsimp only [Y]
+    rw [← Real.rpow_mul hX0.le]
+    congr 1
+    field_simp [show 1 - δ ≠ 0 by linarith]
+  rw [hYpow] at hce
+  have hco : (c : ℝ) ≤ ((c : ℝ) * X) ^ δ := by
+    have hmul := mul_le_mul_of_nonneg_left hce (Real.rpow_nonneg hcR.le δ)
+    rw [← Real.rpow_add hcR, show δ + (1 - δ) = 1 by ring, Real.rpow_one,
+      ← Real.mul_rpow hcR.le hX0.le] at hmul
+    exact hmul
+  have hqy : ((c : ℝ) * X) ^ δ ≤ Y := by
+    have hmul := mul_le_mul_of_nonneg_right hcY hX0.le
+    have hpow := Real.rpow_le_rpow (mul_nonneg hcR.le hX0.le) hmul hδ
+    have heq : (Y * X) ^ δ = Y := by
+      dsimp only [Y]
+      conv_lhs => arg 1; arg 2; rw [← Real.rpow_one X]
+      rw [← Real.rpow_add hX0, ← Real.rpow_mul hX0.le]
+      congr 1
+      field_simp [show 1 - δ ≠ 0 by linarith]
+      ring
+    exact hpow.trans_eq heq
+  have hMY : Y < (M : ℝ) + 1 := Nat.lt_floor_add_one Y
+  have hclose' : |((c : ℝ) * X) * x - p| ≤ 1 / ((M : ℝ) + 1) := by
+    rw [hcF, mul_assoc]
+    exact hclose
+  have hq0 := mul_pos hcR hX0
+  have he : |x - (p : ℝ) / ((c : ℝ) * X)| < ((c : ℝ) * X) ^ (-(1 + δ)) := by
+    have hlt := hclose'.trans_lt (one_div_lt_one_div_of_lt (zero_lt_one.trans_le hY) hMY)
+    have hle := one_div_le_one_div_of_le (Real.rpow_pos_of_pos hq0 δ) hqy
+    have hbound := hlt.trans_le hle
+    have hrewrite : ((c : ℝ) * X) * x - p =
+        ((c : ℝ) * X) * (x - (p : ℝ) / ((c : ℝ) * X)) := by field_simp
+    rw [hrewrite, abs_mul, abs_of_pos hq0] at hbound
+    have hdiv := (lt_div_iff₀ hq0).mpr (by simpa only [mul_comm] using hbound :
+      |x - (p : ℝ) / ((c : ℝ) * X)| * ((c : ℝ) * X) < 1 / ((c : ℝ) * X) ^ δ)
+    have hEq : 1 / ((c : ℝ) * X) ^ δ / ((c : ℝ) * X) =
+        ((c : ℝ) * X) ^ (-(1 + δ)) := by
+      rw [one_div, ← Real.rpow_neg hq0.le]
+      conv_lhs => arg 2; rw [← Real.rpow_one ((c : ℝ) * X)]
+      rw [← Real.rpow_sub hq0]
+      congr 1; ring
+    exact hEq ▸ hdiv
+  exact ⟨p, c, hc, by simpa [X, Nat.cast_mul, Nat.cast_pow] using hco,
+    by simpa [X, Nat.cast_mul, Nat.cast_pow] using he⟩
+
+-- The partly dyadic lower bound fails at exponent 1 + δ beyond every cutoff.
+example (δ : ℝ) (hδ : 0 ≤ δ) (hδ1 : δ < 1) (Q : ℕ) :
+    ∃ (p : ℤ) (c n : ℕ), 1 ≤ c ∧ Q ≤ c * 2 ^ n ∧
+      (c : ℝ) ≤ ((c * 2 ^ n : ℕ) : ℝ) ^ δ ∧
+      |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) -
+        (p : ℝ) / ((c * 2 ^ n : ℕ) : ℝ)| < ((c * 2 ^ n : ℕ) : ℝ) ^ (-(1 + δ)) := by
+  obtain ⟨p, c, hc, hco, herr⟩ := dirichlet_at_dyadic_index
+    (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) Q δ hδ hδ1
+  exact ⟨p, c, Q, hc, Nat.lt_two_pow_self.le.trans (Nat.le_mul_of_pos_left _ hc), hco, herr⟩
 
 -- In the five-row fixture the two clearing factors are both even.
 example : Nat.lcmUpto 5 = 60 ∧ Nat.lcmUpto 6 = 60 ∧ 2 ∣ Nat.lcmUpto 5 ∧ 2 ∣ Nat.lcmUpto 6 := by
