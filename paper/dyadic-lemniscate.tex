@@ -401,6 +401,20 @@ proves Theorem~\ref{thm:main}.
 
 \section{Binary exponent and digit consequences}
 
+\begin{corollary}\label{cor:pure-dyadic}
+For every $\varepsilon>0$ there is $N_\varepsilon\in\N$ such that for
+every $n\ge N_\varepsilon$ and every $p\in\Z$,
+\[
+  \left|\Omega-\frac{p}{2^n}\right|>2^{-(1+\varepsilon)n}.
+\]
+The denominator is counted as written, including when $p/2^n$ is unreduced.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:main} with $c=1$, $\delta=0$, and
+$\nu=1+\varepsilon$. The resulting $Q$ gives an existential index
+cutoff by choosing $N_\varepsilon$ with $2^{N_\varepsilon}\ge Q$.
+\end{proof}
+
 \begin{corollary}
 With the denominator $2^n$ counted as written, $\mu_2(\Omega)=1$.
 Equivalently, the binary approximation exponent $v_2(\Omega)=0$.
@@ -497,7 +511,10 @@ counts by volumes and the error logarithms by integer bit lengths.
 The trial weights illustrate the scalar inequalities. In
 the proof, the separated weights come from the approximations
 hypothesized in the contradiction, and EPA supplies the cofinal
-nonzero minors.
+nonzero minors. The numerical witness certifies the displayed parameter
+and determinant-cutoff margins for its trial weights. The denominator
+cutoffs in Theorem~\ref{thm:main} and Corollary~\ref{cor:pure-dyadic}
+are non-effective.
 
 \begin{thebibliography}{9}
 \bibitem{chud} G.~V. Chudnovsky, \emph{The irrationality exponent of

@@ -1,0 +1,26 @@
+import LemniscateDyadic.Final
+
+#check LemniscateDyadic.omega_partly_dyadic
+#check LemniscateDyadic.omega_pure_dyadic
+#check LemniscateDyadic.omega_dyadic_irrationality_exponent
+#check LemniscateDyadic.omega_dyadic_approximation_exponent
+
+#print axioms LemniscateDyadic.omega_partly_dyadic
+#print axioms LemniscateDyadic.omega_pure_dyadic
+#print axioms LemniscateDyadic.omega_dyadic_irrationality_exponent
+#print axioms LemniscateDyadic.omega_dyadic_approximation_exponent
+#print axioms LemniscateDyadic.explicit_bound_of_norm_transfer
+#print axioms LemniscateDyadic.eventual_analytic_bound
+#print axioms LemniscateDyadic.selected_minor_dyadic_lower
+#print axioms LemniscateDyadic.selected_minor_power
+#print axioms LemniscateDyadic.cleared_entry_expansion
+#print axioms LemniscateDyadic.supported_power_dvd_det
+#print axioms LemniscateDyadic.rowCoeff_eq_zero
+#print axioms LemniscateDyadic.cheap_label_card
+#print axioms LemniscateDyadic.assignment_weight_lower
+#print axioms LemniscateDyadic.tendsto_dimension_label_ratio
+#print axioms LemniscateDyadic.exists_scalarData
+#print axioms LemniscateDyadic.eventually_cheap_label_card
+#print axioms LemniscateDyadic.Binary.sharp
+#print axioms LemniscateDyadic.Binary.pure_of_partly
+#print axioms LemniscateDyadic.Binary.exponents

@@ -1,0 +1,60 @@
+name: Lean 4 Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch and verify the Chudnovsky source pin
+        run: bash scripts/fetch_chudnovsky.sh
+
+      - name: Install elan and Lean toolchain
+        run: |
+          installer="$RUNNER_TEMP/elan-init.sh"
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh -o "$installer"
+          sh "$installer" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Build the dyadic project
+        run: lake build
+
+      - name: Verify the axiom set and statement fidelity
+        run: |
+          set -o pipefail
+          lake env lean Axioms.lean | tee "$RUNNER_TEMP/lemniscate-axioms.log"
+          python3 scripts/check_lean_axioms.py "$RUNNER_TEMP/lemniscate-axioms.log"
+          lake env lean Controls.lean
+
+      - name: Guard the project proof sources
+        run: |
+          if grep -rnE '\b(sorry|admit|axiom|native_decide|implemented_by|unsafe)\b' \
+              LemniscateDyadic Axioms.lean Controls.lean; then
+            exit 1
+          fi
+          test -z "$(git log --format=%H -- vendor/)"
+          bash scripts/fetch_chudnovsky.sh
+
+      - name: Replay endpoint proofs with Nanoda
+        env:
+          LEAN_NUM_THREADS: 2
+        run: |
+          exporter="$RUNNER_TEMP/lean4export"
+          checker="$RUNNER_TEMP/nanoda"
+          git init -q "$exporter"
+          git -C "$exporter" fetch -q --depth 1 https://github.com/leanprover/lean4export.git 076e8e57707e813375e8f9da8bf989799ace9680
+          git -C "$exporter" checkout -q --detach FETCH_HEAD
+          (cd "$exporter" && lake +leanprover/lean4:v4.34.1 build)
+          git init -q "$checker"
+          git -C "$checker" fetch -q --depth 1 https://github.com/ammkrn/nanoda_lib.git 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+          git -C "$checker" checkout -q --detach FETCH_HEAD
+          cargo build --manifest-path "$checker/Cargo.toml" --locked --release -j 2
+          bash scripts/check_external_kernel.sh "$exporter" "$checker" "$RUNNER_TEMP/dyadic-audit"
