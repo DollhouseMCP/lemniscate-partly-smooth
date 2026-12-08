@@ -1,5 +1,5 @@
 import LemniscateDyadic.Spec
-import LemniscateDyadic.Final
+import LemniscateDyadic.FiniteSmooth
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -62,6 +62,68 @@ example (base : ℕ) (hb : 2 ≤ base) :
     |(base : ℝ) ^ n * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) -
       (p : ℝ)| < (base : ℝ) ^ (-(n : ℝ) * v)} = (0 : ℝ) :=
   omega_base_approximation_exponent base hb
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ q : ℕ, Q ≤ q → ∀ p : ℤ,
+      ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  omega_partly_smooth_finite_S S ε hε
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ q : ℕ, Q ≤ q → q.primeFactors ⊆ S → ∀ p : ℤ,
+      (q : ℝ) ^ (-(1 + ε)) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  omega_pure_smooth_finite_S S ε hε
+
+example (S : Finset ℕ) (hS : ∃ r ∈ S, Nat.Prime r) :
+    sSup {ν : ℝ | 0 < ν ∧ ∀ Q : ℕ, ∃ q : ℕ, Q ≤ q ∧ q.primeFactors ⊆ S ∧ ∃ p : ℤ,
+      |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) -
+        (p : ℝ) / (q : ℝ)| < (q : ℝ) ^ (-ν)} = 1 :=
+  omega_smooth_irrationality_exponent S hS
+
+example (S : Finset ℕ) (hS : ∃ r ∈ S, Nat.Prime r) :
+    sSup {v : ℝ | 0 ≤ v ∧ ∀ Q : ℕ, ∃ q : ℕ, Q ≤ q ∧ q.primeFactors ⊆ S ∧ ∃ p : ℤ,
+      |(q : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) -
+        (p : ℝ)| < (q : ℝ) ^ (-v)} = 0 :=
+  omega_smooth_approximation_exponent S hS
+
+-- The mixed profile is covered by a power of six. Both single-prime covers fail.
+example :
+    (2 ^ 5 * 3 ^ 3 : ℕ) ∣ 6 ^ 5 ∧
+      (∀ n : ℕ, ¬ (2 ^ 5 * 3 ^ 3 : ℕ) ∣ 2 ^ n) ∧
+      (∀ n : ℕ, ¬ (2 ^ 5 * 3 ^ 3 : ℕ) ∣ 3 ^ n) := by
+  refine ⟨by decide, fun n hd => ?_, fun n hd => ?_⟩
+  · have h3 : Nat.Prime 3 := by decide
+    exact (by decide : ¬ 3 ∣ (2 : ℕ)) (h3.dvd_of_dvd_pow (dvd_trans (by decide) hd))
+  · have h2 : Nat.Prime 2 := by decide
+    exact (by decide : ¬ 2 ∣ (3 : ℕ)) (h2.dvd_of_dvd_pow (dvd_trans (by decide) hd))
+
+example : FinitePrimes.smoothPart {2, 3} (2 ^ 5 * 3 ^ 3 * 7) = 2 ^ 5 * 3 ^ 3 := by
+  decide +kernel
+
+-- The empty set has no smooth denominator at or above the cutoff two.
+example : ¬ ∃ q : ℕ, 2 ≤ q ∧ q.primeFactors ⊆ ∅ := by
+  rintro ⟨q, hq, hsub⟩
+  have h := Nat.primeFactors_eq_empty.mp (Finset.subset_empty.mp hsub)
+  omega
+
+-- The strict pure-smooth lower bound fails at exponent one beyond every cutoff.
+example (Q : ℕ) :
+    ∃ q : ℕ, Q ≤ q ∧ q.primeFactors ⊆ ({2, 3} : Finset ℕ) ∧ ∃ p : ℤ,
+      |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) -
+        (p : ℝ) / (q : ℝ)| < (q : ℝ) ^ (-1 : ℝ) := by
+  let q := (6 : ℕ) ^ (Q + 1)
+  have hq : Q ≤ q := (Nat.le_succ Q).trans
+    (Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left (by decide : 2 ≤ (6 : ℕ)) _))
+  have hqR : 0 < (q : ℝ) := by
+    exact_mod_cast (pow_pos (by decide : 0 < (6 : ℕ)) (Q + 1))
+  obtain ⟨p, hp⟩ := Binary.sharp_base
+    (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) (q : ℝ) hqR 1
+  refine ⟨q, hq, ?_, p, ?_⟩
+  · change ((6 : ℕ) ^ (Q + 1)).primeFactors ⊆ {2, 3}
+    rw [Nat.primeFactors_pow _ (Nat.succ_ne_zero _)]
+    decide +kernel
+  · simpa only [pow_one, Nat.cast_one] using hp
 
 -- Floor rounding defeats an eventual strict lower bound at exponent one.
 example (N : ℕ) :
