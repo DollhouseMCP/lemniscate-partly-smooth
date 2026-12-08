@@ -61,12 +61,12 @@ private theorem sum_labels_eq {m N : ℕ} {w0 v0 theta H : ℝ}
     {q : Fin m → ℕ} (hq : ∀ i, 2 ≤ q i) (hw0 : 0 < w0)
     (r : RowIndex N v0 theta H q)
     (u : LemniscateDeterminant.Column w0 (logWeights q) H)
-    (d : ClearedData m) (p : Fin m → ℤ) (c n : Fin m → ℕ) :
+    (d : ClearedData m) (p : Fin m → ℤ) (base : ℕ) (c n : Fin m → ℕ) :
     (∑ t : LabelIndex N w0 H q,
-      ((2 : Gaussian) ^ exponent n (fun i => r.2.1 i.succ) (additiveDegree t.2) *
+      ((base : Gaussian) ^ exponent n (fun i => r.2.1 i.succ) (additiveDegree t.2) *
         coeffRow d c r t) * coeffColumn d p t u) =
       ∑ τ : (∀ i, Fin (additiveDegree u i + 1)),
-        ((2 : Gaussian) ^ exponent n (fun i => r.2.1 i.succ) (fun i => τ i) *
+        ((base : Gaussian) ^ exponent n (fun i => r.2.1 i.succ) (fun i => τ i) *
           rowCoeff d c (r.2.1 0) (xDegree u) (yDegree u) (fun i => r.2.1 i.succ)
             (fun i => τ i)) *
         columnCoeff d (fun i => (⟨gaussianCenter N r.1, gaussianCenter_mem N r.1⟩ : Gaussian) *
@@ -82,10 +82,10 @@ private theorem sum_labels_eq {m N : ℕ} {w0 v0 theta H : ℝ}
     ⟨rfl, rfl, rfl, fun i => Nat.le_of_lt_succ (τ i).isLt⟩
   have hrestrict :
       (∑ t ∈ Finset.univ.filter good,
-        ((2 : Gaussian) ^ exponent n (fun i => r.2.1 i.succ) (additiveDegree t.2) *
+        ((base : Gaussian) ^ exponent n (fun i => r.2.1 i.succ) (additiveDegree t.2) *
           coeffRow d c r t) * coeffColumn d p t u) =
       ∑ t : LabelIndex N w0 H q,
-        ((2 : Gaussian) ^ exponent n (fun i => r.2.1 i.succ) (additiveDegree t.2) *
+        ((base : Gaussian) ^ exponent n (fun i => r.2.1 i.succ) (additiveDegree t.2) *
           coeffRow d c r t) * coeffColumn d p t u := by
     apply Finset.sum_subset (Finset.filter_subset _ _)
     intro t _ ht
@@ -114,9 +114,11 @@ private theorem sum_labels_eq {m N : ℕ} {w0 v0 theta H : ℝ}
     rfl
 
 open Matrix in
+/-- A lower bound on the total exponent of each supported injective label assignment
+gives the same power of the integer base in the cleared Gaussian determinant. -/
 theorem selected_minor_power {m N S : ℕ} {w0 v0 theta F H : ℝ}
-    (p : Fin m → ℤ) (q c n : Fin m → ℕ) (hq : ∀ i, 2 ≤ q i)
-    (hqn : ∀ i, q i = c i * 2 ^ n i) (hw0 : 0 < w0)
+    (base : ℕ) (p : Fin m → ℤ) (q c n : Fin m → ℕ) (hq : ∀ i, 2 ≤ q i)
+    (hqn : ∀ i, q i = c i * base ^ n i) (hw0 : 0 < w0)
     (selection : RowIndex N v0 theta H q → LemniscateDeterminant.Column w0 (logWeights q) H)
     (L : ℕ)
     (hL : ∀ g : RowIndex N v0 theta H q → LabelIndex N w0 H q,
@@ -128,7 +130,7 @@ theorem selected_minor_power {m N S : ℕ} {w0 v0 theta F H : ℝ}
         (denominator q (truncationOrders q F v0) H *
           rowScale q (fun i => r.2.1 i.succ) : ℝ)) *
         (∏ r : RowIndex N v0 theta H q, columnScale q (additiveDegree (selection r))) *
-        (LemniscateDeterminant.selectedMinor N S w0 v0 theta F H p q selection).det = (2 : ℂ) ^ L * z := by
+        (LemniscateDeterminant.selectedMinor N S w0 v0 theta F H p q selection).det = (base : ℂ) ^ L * z := by
   classical
   let φ : Gaussian →+* ℂ := (quadraticOrder 1).subtype
   let T := localLogOrders q F v0
@@ -141,10 +143,11 @@ theorem selected_minor_power {m N S : ℕ} {w0 v0 theta F H : ℝ}
   let e (r : RowIndex N v0 theta H q) (t : LabelIndex N w0 H q) :=
     exponent n (fun i => r.2.1 i.succ) (additiveDegree t.2)
   let A : Matrix (RowIndex N v0 theta H q) (RowIndex N v0 theta H q) Gaussian :=
-    fun r => ∑ t, ((2 : Gaussian) ^ e r t * coeffRow d c r t) •
+    fun r => ∑ t, ((base : Gaussian) ^ e r t * coeffRow d c r t) •
       (fun s => coeffColumn d p t (selection s))
-  have hdiv : (2 : Gaussian) ^ L ∣ A.det := by
-    apply supported_power_dvd_det L e (coeffRow d c) (fun t s => coeffColumn d p t (selection s))
+  have hdiv : (base : Gaussian) ^ L ∣ A.det := by
+    apply supported_power_dvd_det (base : Gaussian) L e (coeffRow d c)
+      (fun t s => coeffColumn d p t (selection s))
     intro g hg hsup
     apply hL g hg
     intro r i
@@ -162,7 +165,7 @@ theorem selected_minor_power {m N S : ℕ} {w0 v0 theta F H : ℝ}
     simp only [A, e, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
     rw [sum_labels_eq hq hw0]
     have hh := cleared_entry_expansion S T
-      (⟨gaussianCenter N r.1, gaussianCenter_mem N r.1⟩ : Gaussian) p d c n hqn
+      (⟨gaussianCenter N r.1, gaussianCenter_mem N r.1⟩ : Gaussian) p d base c n hqn
       (fun i => show q i ≠ 0 from by have := hq i; omega) hx hℓ (r.2.1 0) (xDegree (selection s))
       (yDegree (selection s)) (fun i => r.2.1 i.succ) (additiveDegree (selection s))
       (column_coordinate_le_floor hw0 (fun i => ceil_log_weight_pos (hq i)) (selection s))
@@ -178,7 +181,7 @@ theorem selected_minor_power {m N S : ℕ} {w0 v0 theta F H : ℝ}
   obtain ⟨z, hz⟩ := hdiv
   refine ⟨φ z, z.property, ?_⟩
   have hm := congrArg φ hz
-  simp only [map_mul, map_pow, map_ofNat] at hm
+  simp only [map_mul, map_pow, map_natCast] at hm
   rw [φ.map_det] at hm
   change (A.map φ).det = _ at hm
   rw [show A.map φ = _ from Matrix.ext hentry, det_row_column_scale] at hm

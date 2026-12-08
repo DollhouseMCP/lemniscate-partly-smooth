@@ -37,6 +37,32 @@ example :
         (p : ℝ)| < (2 : ℝ) ^ (-(n : ℝ) * v)} = (0 : ℝ) :=
   omega_dyadic_approximation_exponent
 
+example (base : ℕ) (hb : 2 ≤ base) :
+  ∀ (δ ν : ℝ), 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q c n : ℕ), Q ≤ q →
+      1 ≤ c → q = c * base ^ n → (c : ℝ) ≤ (q : ℝ) ^ δ →
+      (q : ℝ) ^ (-ν) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  omega_partly_base base hb
+
+example (base : ℕ) (hb : 2 ≤ base) :
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ p : ℤ,
+    (base : ℝ) ^ (-(1 + ε) * (n : ℝ)) <
+      |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (base : ℝ) ^ n| :=
+  omega_pure_base base hb
+
+example (base : ℕ) (hb : 2 ≤ base) :
+  sSup {ν : ℝ | 0 < ν ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ ∃ p : ℤ,
+    |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) -
+      (p : ℝ) / (base : ℝ) ^ n| < (base : ℝ) ^ (-(n : ℝ) * ν)} = (1 : ℝ) :=
+  omega_base_irrationality_exponent base hb
+
+example (base : ℕ) (hb : 2 ≤ base) :
+  sSup {v : ℝ | 0 ≤ v ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ ∃ p : ℤ,
+    |(base : ℝ) ^ n * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) -
+      (p : ℝ)| < (base : ℝ) ^ (-(n : ℝ) * v)} = (0 : ℝ) :=
+  omega_base_approximation_exponent base hb
+
 -- Floor rounding defeats an eventual strict lower bound at exponent one.
 example (N : ℕ) :
     ∃ n : ℕ, N ≤ n ∧ ∃ p : ℤ,
@@ -209,6 +235,37 @@ example :
     decide +kernel
   rw [h]
   exact ⟨by decide, ⟨-6553600, by decide⟩⟩
+
+-- The two rows require distinct additive labels. With q = base² their
+-- exact nonzero determinant carries the resulting base² factor in ℤ[i].
+private def baseFixture (base : ℕ) : Matrix (Fin 2) (Fin 2) GaussianInt := fun r s =>
+  clearedJet (m := 1) (fun _ => 2) (fun _ => 2) (fun _ => base ^ 2) (fun _ => 0)
+    (fun _ => s.val + 1) (fun _ => 5) (fun j => if j = 1 then -2 else 0) r.val 0 0
+
+example : (baseFixture 2).det = -1600 ∧ (baseFixture 2).det ≠ 0 ∧
+    (2 : GaussianInt) ^ 2 ∣ (baseFixture 2).det := by
+  rw [Matrix.det_fin_two (baseFixture 2)]
+  exact ⟨by decide +kernel, by decide +kernel, ⟨-400, by decide +kernel⟩⟩
+
+example : (baseFixture 3).det = -3600 ∧ (baseFixture 3).det ≠ 0 ∧
+    (3 : GaussianInt) ^ 2 ∣ (baseFixture 3).det := by
+  rw [Matrix.det_fin_two (baseFixture 3)]
+  exact ⟨by decide +kernel, by decide +kernel, ⟨-400, by decide +kernel⟩⟩
+
+example : (baseFixture 5).det = -10000 ∧ (baseFixture 5).det ≠ 0 ∧
+    (5 : GaussianInt) ^ 2 ∣ (baseFixture 5).det := by
+  rw [Matrix.det_fin_two (baseFixture 5)]
+  exact ⟨by decide +kernel, by decide +kernel, ⟨-400, by decide +kernel⟩⟩
+
+example : (baseFixture 6).det = -14400 ∧ (baseFixture 6).det ≠ 0 ∧
+    (6 : GaussianInt) ^ 2 ∣ (baseFixture 6).det := by
+  rw [Matrix.det_fin_two (baseFixture 6)]
+  exact ⟨by decide +kernel, by decide +kernel, ⟨-400, by decide +kernel⟩⟩
+
+example : (baseFixture 10).det = -40000 ∧ (baseFixture 10).det ≠ 0 ∧
+    (10 : GaussianInt) ^ 2 ∣ (baseFixture 10).det := by
+  rw [Matrix.det_fin_two (baseFixture 10)]
+  exact ⟨by decide +kernel, by decide +kernel, ⟨-400, by decide +kernel⟩⟩
 
 example :
     let M : Matrix (Fin 3) (Fin 3) GaussianInt := fun r s =>
