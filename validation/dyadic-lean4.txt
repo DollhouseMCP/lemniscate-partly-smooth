@@ -1,0 +1,79 @@
+Dyadic lemniscate Lean 4 local verification
+Recorded December 8, 2026
+
+Proof-module revision
+f8545ab4c5554d1378cb0354e841f33ac353da54
+
+Toolchain
+Lean 4.34.1 (5045d0056413266e57c625dcd7c365b10e377c52)
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+
+Archive SHA-256
+afdeb9e8aafa4476fac151a1efd1fd2472aa87b16ee33b837bc5462b369d1fce
+
+Build and fidelity
+The pinned QuadraticPi.LemniscateEPA6Complete target built from the archive.
+All 989 frozen files matched the pinned source manifest after the build.
+The vendor path has no Git history.
+The project build, Axioms.lean, and Controls.lean exited 0.
+The final Controls.lean also exited 0 with warningAsError enabled.
+
+Lean dependency audit
+
+'LemniscateDyadic.omega_partly_dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.omega_pure_dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.omega_dyadic_irrationality_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.omega_dyadic_approximation_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.explicit_bound_of_norm_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.eventual_analytic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.selected_minor_dyadic_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.selected_minor_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.cleared_entry_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.supported_power_dvd_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.rowCoeff_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.cheap_label_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.assignment_weight_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.tendsto_dimension_label_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.exists_scalarData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.eventually_cheap_label_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.Binary.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.Binary.pure_of_partly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LemniscateDyadic.Binary.exponents' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Independent proof replay
+
+lean4export 076e8e57707e813375e8f9da8bf989799ace9680
+Nanoda 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+Exported endpoint LemniscateDyadic.omega_partly_dyadic
+Exported endpoint LemniscateDyadic.omega_pure_dyadic
+Exported endpoint LemniscateDyadic.omega_dyadic_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_dyadic_approximation_exponent
+Exporter exit 0
+Export SHA-256 5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80
+Checked 123217 declarations with no typechecker errors, 1 pretty printer errors: [
+    "Unable to print axioms",
+]
+Nanoda exit 0
+
+The first replay reported an optional pretty-printer diagnostic. The type
+checker exited 0. The runner configuration now disables the optional printer.
+
+Structural statement comparison
+
+con-leche e43b32ccf03c6528d4cb4802bbd9f340377692e4
+Mathlib-only signature export SHA-256
+adcd93b15c45ef8363c36d56769bae7cdf8e20cbfc1cfd104c30010d9a00560d
+Comparison input SHA-256
+a4f5337896b1f97d109942aca527f70fa3e4a947d9522db9b752b7105862bea6
+
+The comparison used --verified mode. The signature generator reads Spec.lean
+and puts its raw statement expressions in the types of scratch declarations.
+The exported signatures serve as the comparison inputs. The proof closure
+comes from LemniscateDyadic.Final.
+
+con-leche: accepted 31597 declarations, 4 axioms justified by the solution /tmp/lemniscate-endpoint-audit/lemniscate.ndjson (119494 declarations accepted) (--verified)
+con-leche: axiom LemniscateDyadic.omega_partly_dyadic justified by the solution
+con-leche: axiom LemniscateDyadic.omega_pure_dyadic justified by the solution
+con-leche: axiom LemniscateDyadic.omega_dyadic_irrationality_exponent justified by the solution
+con-leche: axiom LemniscateDyadic.omega_dyadic_approximation_exponent justified by the solution
+con-leche comparison exit 0

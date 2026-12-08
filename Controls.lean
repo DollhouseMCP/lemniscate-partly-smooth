@@ -5,8 +5,8 @@ import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 open MeasureTheory QuadraticPi OAI.PiExponent LemniscateDyadic
-open LemniscateDataConstruction LemniscateSameMinorBound
-open scoped BigOperators
+open Filter LemniscateDataConstruction LemniscateExponentConditional LemniscateSameMinorBound
+open scoped BigOperators Topology
 
 example :
   ∀ (δ ν : ℝ), 0 ≤ δ → δ < 1 → 1 + δ < ν →
@@ -224,9 +224,17 @@ example :
 
 -- Actual exponent zero can be used with scalar data indexed strictly above two.
 example :
-    ∃ d : ScalarData 3 fixedCost, ∃ err : ℝ → ℝ,
-      Filter.Tendsto err Filter.atTop (nhds 0) := by
+    ∃ d : ScalarData 3 fixedCost,
+      let q : Fin d.B.m → ℕ := fun _ => 2
+      let p : Fin d.B.m → ℤ := fun _ => ⌊2 * Lemniscate.Omega⌋
+      ∃ err : ℝ → ℝ, Tendsto err atTop (𝓝 0) ∧
+        ∀ᶠ H : ℕ in atTop, ∀ S : ℕ, (H : ℝ) ≤ (S : ℝ) * (d.B.v0 : ℝ) →
+          ∀ selection : Row d q H → Column d q H,
+            (minor d p q S H selection).det ≠ 0 →
+              Real.log ‖(minor d p q S H selection).det‖ / (rowCount d q H * H) ≤
+                analyticCost d 0 (Real.log 2) + err H + max (-collisionRate d q H) 0 := by
   obtain ⟨d⟩ := LemniscateDataConstruction.exists_scalarData 3 fixedCost (by norm_num) fixedCost_nonneg
+  refine ⟨d, ?_⟩
   let q : Fin d.B.m → ℕ := fun _ => 2
   let p : Fin d.B.m → ℤ := fun _ => ⌊2 * Lemniscate.Omega⌋
   have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
@@ -238,6 +246,5 @@ example :
     simp only [p, q, Nat.cast_ofNat, neg_zero, Real.rpow_zero]
     rw [abs_of_nonneg (by linarith)]
     linarith
-  obtain ⟨err, hlim, _⟩ := eventual_analytic_bound 0 le_rfl d p q
-    (Real.log 2) (fun _ => le_rfl) hlog hw he
-  exact ⟨d, err, hlim⟩
+  simpa only [neg_zero, zero_mul] using
+    eventual_analytic_bound 0 le_rfl d p q (Real.log 2) (fun _ => le_rfl) hlog hw he

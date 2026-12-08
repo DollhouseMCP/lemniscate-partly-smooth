@@ -47,6 +47,7 @@ Path(sys.argv[2]).write_text(json.dumps({
     "nat_extension": True,
     "string_extension": True,
     "print_success_message": True,
+    "print_axioms": False,
 }))
 PYTHON
 
