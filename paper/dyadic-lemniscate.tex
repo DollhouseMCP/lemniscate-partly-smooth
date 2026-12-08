@@ -1,0 +1,530 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Gauss}{\Z[\mathrm i]}
+\newcommand{\src}[1]{\textup{(#1)}}
+\newcommand{\meanW}{\overline W_H}
+\newcommand{\Ear}{E_{\mathrm{ar}}}
+\newcommand{\Ean}{E_{\mathrm{an}}}
+\title{Dyadic approximation to the lemniscate period}
+\author{Private working draft}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$. If $0\le\delta<1$ and
+$\nu>1+\delta$, then $|\Omega-p/q|>q^{-\nu}$ for all integers $p$ and
+all sufficiently large $q=c2^n$ with $1\le c\le q^\delta$.
+The proof extracts a power of two from Chudnovsky's cleared Gaussian
+integer minor and applies his analytic estimate to the same selected
+minor at the actual approximation exponent. In particular,
+$\mu_2(\Omega)=1$ and $v_2(\Omega)=0$, and every fixed binary word can
+match its periodic repetition for only sublinear length relative to the
+starting position. This argument has yet to be formalized in Lean~4.
+\end{abstract}
+
+\begin{theorem}\label{thm:main}
+For $0\le\delta<1$ and $\nu>1+\delta$ there is $Q\ge2$ such that for
+all $p\in\Z$, integers $c\ge1$, and $n\in\N$ with
+$q=c2^n\ge Q$ and $c\le q^\delta$,
+\[
+  \left|\Omega-\frac pq\right|>q^{-\nu}.
+\]
+Here $\N$ includes zero. The fraction may be unreduced and $c$ may be even.
+\end{theorem}
+
+Taking $\nu=1+\delta+\varepsilon$ gives the stated bound along any
+sequence of such denominators tending to infinity. Chudnovsky's
+determinant argument gives the ordinary irrationality exponent of
+$\Omega$ \cite{chud}. The later work of G.~V. and D.~V. Chudnovsky treats
+ordinary exponents for real CM elliptic periods and powers of $\Omega$
+\cite{chudpowers}. The restricted-denominator question is in the
+tradition of Ridout \cite{ridout}, with the exponent conventions of
+Amou--Bugeaud and Bugeaud \cite{amou,bugeaud}. Yu used common-base
+divisibility for $\pi$ \cite{yu,yuridout}. Krisman's work on logarithms
+of rationals combines that approach with moving-centre interpolation
+\cite{krisman,krismanridout}. Here the elliptic normal monomials require
+keeping their $x,y$ degrees in the arithmetic labels. Equation numbers
+prefixed by a section number in the discussion below refer to the frozen
+arXiv version \cite{chud}.
+
+\section{The selected arithmetic minor}
+
+We use the normalization of \cite[\S2]{chud}. The cubic in \src{2.1} is
+$E:y^2=x^3-x$, and the square lattice for its Weierstrass coordinates is
+$\Omega(\Z+\mathrm i\Z)$. At $z_*=(1+\mathrm i)\Omega/2$, the
+coordinates $x=\wp$, $y=\wp'/2$ give the chart at $(0,0)$ with
+$t=y$. In \src{3.1}--\src{3.3} this chart and its integrated
+differential are
+\[
+ x_*^3-x_*=t^2,\quad x_*(0)=0,\quad
+ J=3x_*^2-1,\quad V=J^{-1},\quad
+ \ell(t)=\sum_{d\ge1}\frac{[t^{d-1}]V}{d}\,t^d .
+\]
+The recursion $[t^d]x_*=[t^d]x_*^3-\mathbf1_{d=2}$ determines each
+positive-degree coefficient over $\Z$ from earlier ones. The inverse is
+$V=-\sum_{h\ge0}(3x_*^2)^h$, also integral. In particular the
+discriminant $64$ of the cubic introduces zero powers of two in the
+denominators of $x_*$ and $V$. The chart uses the unit $-1$ in
+$\partial(x^3-x-y^2)/\partial x$ at $(0,0)$, which remains a unit modulo
+two. Equivalently, $dx/(2y)=dt/J(t)$ as a formal differential over
+$\mathbb Q$ and the right-hand side has integral coefficients.
+
+Write $W(\alpha)=\sum_{i=1}^m w_i\alpha_i$. Fix rational
+$w_0,v_0>0$, $0<\theta<1$, and integers $m,N\ge1$, $K=N^2$ satisfying
+the two strict volume conditions of \src{3.4}. Set $F=1/\theta$. For
+$1\le i\le m$, take $p_i\ne0$, $q_i\ge2$ and define
+$w_i=\lceil\log q_i\rceil$ and $c_{ji}=\lambda_jp_i/q_i$ as in
+\src{4.1}, where $\lambda_j$ enumerates the $N$ by $N$ Gaussian grid.
+Use $U_i=\lceil Fw_i/v_0\rceil$, $T_i=U_i+1$, $S=\lceil H/v_0\rceil$,
+and $L_i=\operatorname{lcm}(1,\ldots,U_i)$ as in \src{4.2} and \src{4.5}.
+Let $\ell_i=\ell_{<T_i}$ and $x_H=x_{<S}$. Since
+$d[t^d]\ell=[t^{d-1}]V$ and $d\mid L_i$ for $1\le d\le U_i$, we
+have $L_i\ell_i\in\Z[t]$ (\textup{[L097]}).
+
+The row and column sets from \src{3.5}, \src{3.6}, \src{4.3} are
+\begin{align*}
+ \mathcal R_H&=\{(j,k,\beta):1\le j\le K,\ k\in\N,\
+      \beta\in\N^m,\ v_0k+W(\beta)/\theta<H\},\\
+ \mathcal C_H&=\{(a,b,\alpha):a\in\N,\ b\in\{0,1\},\
+      \alpha\in\N^m,\ w_0(2a+3b)+W(\alpha)\le H\}.
+\end{align*}
+Set $M_H=|\mathcal R_H|$. Here $b$ is the exponent of $y$. The number base throughout is two.
+For $\beta\le\alpha$ coordinatewise the literal entry of \src{4.3} is
+\begin{equation}\label{eq:entry}
+ (A_H)_{(j,k,\beta),(a,b,\alpha)}
+   =\left(\prod_i\binom{\alpha_i}{\beta_i}\right)
+      [t^k]\left(x_H^a t^b\prod_i(c_{ji}+\ell_i)^{\alpha_i-\beta_i}\right).
+\end{equation}
+The entry is zero otherwise. Theorem~3.1 of \cite{chud} supplies
+successive thresholds for the $w_i$, each depending only on earlier
+weights. The centres are coordinatewise distinct since $p_i\ne0$. With
+weights above the thresholds, Proposition~4.1 gives arbitrarily large
+positive integer $H$ with an injective selection
+$\iota:\mathcal R_H\to\mathcal C_H$ and nonzero $\Delta_H$ as in
+\src{4.4}. The base-coordinate truncation preserves the retained jets,
+and the additive tails start in weighted degree at least $w_i/\theta$.
+The resulting filtered row change is unipotent on the packets, giving
+the same determinant with full or truncated jets (\textup{[L105]}).
+We keep this $\iota$ throughout.
+
+\section{Clearing and extracting a power of two}
+
+Put $h_i=\lfloor H/w_i\rfloor$,
+$D_H=\prod_iL_i^{h_i}$, $r_\beta=\prod_iq_i^{-\beta_i}$ and
+$c_\alpha=\prod_iq_i^{\alpha_i}$. For the selected columns,
+$M^{\mathrm{int}}$ is the square matrix obtained from
+$D_H r_\beta c_\alpha(A_H)_{(j,k,\beta),(a,b,\alpha)}$ as in
+\src{4.5}--\src{4.6}. Use the finite set of labels
+\[
+ \Gamma_H=\{(j',a',b',\tau):(a',b',\tau)\in\mathcal C_H,\ 1\le j'\le K\}.
+\]
+For $\gamma=(j',a',b',\tau)$ put $v_\gamma(a,b,\alpha)=0$ unless
+$(a,b)=(a',b')$ and $\tau\le\alpha$, and put
+$\sigma_{r,\gamma}=0$ unless $j=j'$ and $\beta\le\tau$.
+On these supports set
+\begin{align*}
+ v_\gamma(a,b,\alpha)&=
+  \prod_i L_i^{h_i-\tau_i}\binom{\alpha_i}{\tau_i}
+                  (\lambda_{j'}p_i)^{\alpha_i-\tau_i},\\
+ \sigma_{(j,k,\beta),\gamma}&=
+  \left(\prod_i q_i^{\tau_i-\beta_i} L_i^{\beta_i}
+                    \binom{\tau_i}{\beta_i}\right)
+  [t^k]\left(x_H^{a'} t^{b'}\prod_i (L_i\ell_i)^{\tau_i-\beta_i}\right).
+\end{align*}
+The entrywise identity for $r\in\mathcal R_H$ and $s\in\mathcal R_H$ is
+\begin{equation}\label{eq:tag}
+  M^{\mathrm{int}}_{r,s}
+       = \sum_{\gamma\in\Gamma_H}\sigma_{r,\gamma}v_\gamma(\iota(s)).
+\end{equation}
+Indeed $r_\beta c_\alpha$ replaces each $(c_{ji}+\ell_i)$ in
+\eqref{eq:entry} by $(\lambda_jp_i+q_i\ell_i)$. Choose
+$\tau_i-\beta_i$ copies of $q_i\ell_i$ in this power. For each
+$\beta_i\le\tau_i\le\alpha_i$,
+\[
+ \binom{\alpha_i}{\beta_i}\binom{\alpha_i-\beta_i}{\tau_i-\beta_i}
+   =\binom{\alpha_i}{\tau_i}\binom{\tau_i}{\beta_i},\qquad
+ h_i=(h_i-\tau_i)+\beta_i+(\tau_i-\beta_i).
+\]
+All terms in the second split are nonnegative since $\alpha_i\le h_i$.
+Also $W(\tau)\le W(\alpha)$, so the label occurs in $\Gamma_H$. If
+$\beta\not\le\alpha$, every term vanishes by support. This proves
+\eqref{eq:tag} including the zero entries.
+
+Each $v_\gamma$ takes values in $\Gauss$. Each $\sigma_{r,\gamma}$ is
+an integer multiple of $\prod_i q_i^{\tau_i-\beta_i}$ on its support.
+In particular, even when $2\mid L_i$, the remaining factors are
+integral, and clearing consumes none of that displayed power of two.
+The cost of the clearing factor $D_H$ is accounted for separately when
+scaling back to $\Delta_H$.
+
+Expanding the determinant row by row in \eqref{eq:tag} gives
+\[
+ \det M^{\mathrm{int}}=\sum_{\phi:\mathcal R_H\to\Gamma_H}
+   \left(\prod_{r\in\mathcal R_H}\sigma_{r,\phi(r)}\right)
+          \det\bigl(v_{\phi(r)}(\iota(s))\bigr)_{r,s\in\mathcal R_H}.
+\]
+A noninjective assignment repeats a row vector and its term vanishes.
+Write $q_i=c_i2^{n_i}$ as in Theorem~\ref{thm:main}, and define
+\[
+ E(\phi)=\sum_{r,i}n_i\bigl(\tau_i(\phi(r))-\beta_i(r)\bigr)
+\]
+for injective assignments with $j'=j$ and $\beta(r)\le\tau(\phi(r))$
+on every row. This family is nonempty because $\Delta_H\ne0$ and the
+scaling factors are nonzero. With $E_{\min}$ its minimum, every summand
+is in $2^{E_{\min}}\Gauss$. This is divisibility by the rational
+integer $2^{E_{\min}}$ in $\Gauss$, equivalently divisibility of both
+integer components. A nonzero Gaussian integer has modulus at least
+one, so $\log|\det M^{\mathrm{int}}|\ge E_{\min}\log 2$.
+
+\section{How many labels can have small weight?}
+
+Fix $A>0$ and $0<\eta<1$, and put $A'=A(1-\eta)$.
+Let $D=\lfloor H/w_0\rfloor$. Because $b\in\{0,1\}$, the map
+$(a,b)\mapsto 2a+3b$ is injective with image $\N\setminus\{1\}$,
+so there are at most $1+D$ pairs in the source pole budget. This
+one-dimensional count is essential. With
+$L_H=|\{\tau\in\N^m:W(\tau)\le AH\}|$ as in \src{5.28}, the
+number of labels with $W(\tau)\le AH$ is at most $K(1+D)L_H$. By
+\src{5.34},
+\begin{equation}\label{eq:cap}
+ \frac{K(1+D)L_H}{M_H}\longrightarrow
+      (m+1)\frac{v_0}{w_0}\left(\frac A\theta\right)^m.
+\end{equation}
+The leading coefficients for $M_H$ and $L_H$ are respectively
+\[
+ \frac{K\theta^m}{(m+1)!\,v_0\prod_i w_i},
+ \qquad \frac{A^m}{m!\,\prod_i w_i}.
+\]
+These follow by covering each lattice point by its positive unit
+cube. The union contains the respective simplex and is contained
+in the simplex with budget inflated by the sum of the weights.
+The strict and weak boundaries give the same leading terms.
+
+Use \src{6.3}, namely $v_0/w_0=4K\theta^m$ and
+$K=\lfloor\sqrt{C^m}\rfloor^2\le C^m$. The limit in \eqref{eq:cap}
+is exactly $4(m+1)KA^m\le4(m+1)(CA)^m\to0$ as $m\to\infty$
+since $CA<CB<1$. In the parameter selection we first require the
+limit to be strictly below $\eta$, then require
+$K(1+D)L_H/M_H\le\eta$ at the chosen large cutoff. Any injective
+assignment then has
+$\sum_r W(\tau(\phi(r)))\ge (1-\eta)M_H AH=A'M_HH$.
+
+Write $U=1-\delta\in(0,1]$ and take $0<w_{\min}\le\min_i w_i$.
+The denominator hypothesis and $w_i-1\le\log q_i$ give
+$n_i\log 2\ge U\log q_i\ge Uw_i-U$. Since
+$\sum_i(\tau_i-\beta_i)\le\sum_i\tau_i\le H/w_{\min}$ on each
+supported row, we obtain
+\begin{equation}\label{eq:power}
+ E_{\min}\log 2\ge M_HH\left(U(A'-\meanW)-\frac{U}{w_{\min}}\right),
+ \qquad
+ \meanW=\frac{1}{M_HH}\sum_{r\in\mathcal R_H}W(\beta(r)).
+\end{equation}
+The strict row constraint gives $0\le\meanW\le\theta$.
+The exact scaling behind \src{4.7} subtracts $M_H\log D_H$ and
+$\sum_{s,i}\alpha_i(\iota(s))\log q_i$ from
+$\log|\det M^{\mathrm{int}}|$, and adds
+$\sum_{r,i}\beta_i(r)\log q_i$. In \src{4.8}--\src{4.11}, with
+$c_{\mathrm{lcm}}=\log 4+4$, these three quantities are bounded
+above, above, and below, respectively, by
+\[
+ H M_H c_{\mathrm{lcm}}\left(\frac{m}{\theta v_0}+\sum_i\frac1{w_i}\right),
+ \qquad H M_H,\qquad H M_H\left(\meanW-\frac{\theta}{w_{\min}}\right).
+\]
+The first bound uses $\log L_i\le c_{\mathrm{lcm}}U_i$ and the
+ceiling in $U_i$. The source budget and $\log q_i\le w_i$ give
+the second. The third uses the rounding loss at most one per unit
+of $\beta_i$. Combining with \eqref{eq:power} yields
+\begin{align}
+ V_H:=\frac{\log|\Delta_H|}{M_HH}
+ &\ge -1+UA'+(1-U)\meanW-\Ear,\label{eq:lower}\\
+ \Ear&=\frac{c_{\mathrm{lcm}}m}{\theta v_0}
+    +c_{\mathrm{lcm}}\sum_i\frac1{w_i}
+    +\frac{\theta+U}{w_{\min}}.\label{eq:ear}
+\end{align}
+
+\section{The analytic bound at the actual exponent}
+
+The transport in \cite[\S\S5.1--5.3]{chud} uses the local change
+$z=z_*+\Omega\lambda_j+\log(1+u)$, the constant transverse
+displacement $\delta_{j,i}=\lambda_j(p_i/q_i-\Omega)$, and the
+common entire theta multiplier. The local parameter has linear
+coefficient $-1$, and multiplication by the common factor scales
+the determinant by the product of its values on the rows, to the
+source clearing power. Thus Proposition~5.2 and the translation
+expansion \src{5.20} apply to the selected columns of
+\eqref{eq:entry}. The analytic labels here are transverse
+multi-indices $\tau$.
+
+Proposition~5.4 extends to $\nu\ge0$. Here is the check by equation.
+\begin{description}
+\item[\src{5.21}] Impose $|\Omega-p_i/q_i|\le q_i^{-\nu}$ and
+$0<w_{\min}\le\min_i w_i$, with $\nu\ge0$.
+\item[\src{5.22}] The bound $|\lambda_j|\le\sqrt2 N$ and
+$\log q_i\ge w_i-1$ give
+$|\delta_{j,i}|\le\exp(C_\delta-\nu w_i)$, where
+$C_\delta=\log(\sqrt2 N)+\nu\ge0$. Multiplication by $-\nu$ reverses
+the weight inequality weakly.
+\item[\src{5.23}] On support $\beta\le\tau$, the product
+$\prod_i\binom{\tau_i}{\beta_i}\delta_{j,i}^{\tau_i-\beta_i}$
+has log modulus bounded above by
+$-\nu(W(\tau)-W(\beta))+H(\log 2+C_\delta)/w_{\min}$ when nonzero.
+Use $\binom{\tau_i}{\beta_i}\le2^{\tau_i}$ and
+$\sum_i\tau_i\le H/w_{\min}$ with $C_\delta\ge0$.
+\item[\src{5.24}] Multiply these bounds across the rows. On
+support the total assigned weight is at least $M_HH\meanW$.
+\item[\src{5.25}] The entire growth estimate uses only source-degree
+bounds and the chosen contour radius.
+\item[\src{5.26}] The constants for the grid radius and the collision
+rate are fixed by the lattice and the half-radius geometry.
+\item[\src{5.27}] The collision estimate uses distinct Taylor
+degrees for repeated transverse labels and Cauchy's estimate.
+Equations \src{5.25}--\src{5.27} are independent of $\nu$.
+\item[\src{5.28}] The count $L_H$ and
+$c_H=\kappa\eta^2M_H/(HL_H)$, $\kappa=(\log 2)/4$, are independent
+of $\nu$.
+\item[\src{5.29}] For total assigned weight at least $A'M_HH$,
+$-\nu$ times the weight excess is bounded above by
+$-\nu(A'-\meanW)M_HH$. Below this threshold, more than $\eta M_H$
+rows have weight at most $AH$. Cauchy--Schwarz applied to their
+multiplicities supplies the collision penalty, and the weight
+excess on support is nonnegative. Both operations on the
+displacement contribution require only $\nu\ge0$, including
+when $\nu=0$. Summation over the assignments preserves the bound.
+\item[\src{5.30}] The constants $C_0\ge0$ and $C_w\ge1$ are from
+growth, grid radius and inverse multiplier estimates.
+\item[\src{5.31}] The displacement contribution to the error is
+$\nu/w_{\min}$, carried through unchanged.
+\item[\src{5.32}] The remainder
+$e_H=C_0K/H+\rho_H+\log T_H/H$ uses only counts and fixed
+constants. Here $T_H=|\{\tau:W(\tau)\le H\}|$ and
+$\rho_H=(\log M_H+\kappa-\log(1-2^{-1/2}))/H$.
+\item[\src{5.33}] The transport and scalar consolidation add the
+inverse multiplier cost and use \src{5.25}--\src{5.32}, yielding
+\begin{equation}\label{eq:upper}
+ V_H\le\Ean+e_H+\max\{-c_H,-\nu(A'-\meanW)\},\qquad
+ \Ean=\frac{C_0K}{w_0}+\frac{\log 2}{v_0}
+       +\frac{\nu+\log(C_wK)}{w_{\min}}.
+\end{equation}
+\item[\src{5.34}] For fixed data the weighted simplex counts
+have positive leading coefficients, giving $e_H\to0$.
+\item[\src{5.35}] The collision rate converges to
+$\kappa\eta^2 K\theta^m/((m+1)v_0A^m)$ by the same counts.
+\end{description}
+The printed hypothesis $\nu>2$ and the interface used by
+\textup{[L142]} are stronger than the estimate requires. The
+analytic proof uses the actual $\nu$ of \src{5.21} throughout.
+The gap and volume conditions used to choose the parameters below
+will use a separate exponent.
+
+\section{Choice of parameters and contradiction}
+
+Fix $\delta,\nu$ as in Theorem~\ref{thm:main} and put
+$\nu_{\mathrm{eff}}=\nu+U>2$. As in \src{6.1}--\src{6.2}, with
+$\nu_{\mathrm{eff}}$ in the gap, choose positive rational
+$\theta,A,B,C$ and real $0<\eta<1$ with
+\begin{align}
+ &0<\theta<A<B<1,\quad 1<C,\quad B<C^{-1},\quad B<C\theta<1,\label{eq:scalar}\\
+ &G_{\mathrm{eff}}=\nu_{\mathrm{eff}}(A'-\theta)-(1-\theta)>0,
+ \qquad \epsilon_0=\tfrac14\min(1,G_{\mathrm{eff}}).\label{eq:gap}
+\end{align}
+For existence, choose rational $d_0\in(1/2,1-1/\nu_{\mathrm{eff}})$
+and small rational $h>0$. Then $\theta=1-h$ and $A=1-d_0 h$
+satisfy $A^2<\theta<A<1$ and
+$\nu_{\mathrm{eff}}(A-\theta)>1-\theta$.
+Choose $C$ in $(A/\theta,1/A)$ and $B$ in
+$(A,\min(C^{-1},C\theta))$. Decrease $\eta>0$ to preserve the gap.
+
+Set $N=\lfloor\sqrt{C^m}\rfloor$, $K=N^2$, $w_0=B^{-m}$,
+$v_0=4K\theta^m B^{-m}$ as in \src{6.3}. Then
+$K\theta^m\le(C\theta)^m<1$ and
+$K(w_0/v_0)\theta^m=1/4$ as in \src{6.4}.
+For large $m$, $C^m\le 4K$, so $v_0\ge(C\theta/B)^m$ and
+$K/w_0\le(CB)^m$. Also
+$c_\infty=\kappa\eta^2(B/A)^m/(4(m+1))$. Thus we can fix $m$
+with the two margins of \src{6.5} and the added label margin:
+\begin{equation}\label{eq:dimension}
+ \frac{c_{\mathrm{lcm}}m/\theta+\log 2}{v_0}
+      +\frac{C_0K}{w_0}<\epsilon_0,\qquad
+ c_\infty>3,\qquad 4(m+1)KA^m<\eta.
+\end{equation}
+
+Assume the dyadic version of \src{6.6}, i.e. approximations
+with $q=c2^n$, $c\le q^\delta$, and
+$|\Omega-p/q|\le q^{-\nu}$ occur at unbounded $q$.
+Because $\Omega>0$ and $\nu>0$, for sufficiently large $q$ one
+has $q^{-\nu}<\Omega$ and $p\ne0$. Choose the $m$ approximations
+successively above the EPA weight thresholds, while making all
+$w_i\ge w_{\min}$ for a fixed common $w_{\min}$ so large that
+\[
+ c_{\mathrm{lcm}}\sum_i\frac1{w_i}
+ + \frac{\theta+U+\nu+\log(C_wK)}{w_{\min}}<\epsilon_0.
+\]
+This is possible by $\sum_i 1/w_i\le m/w_{\min}$.
+In the modification of \src{6.7}--\src{6.8}, the extra term
+$U/w_{\min}$ in \eqref{eq:ear} persists through this step, and
+$\Ear+\Ean<2\epsilon_0$.
+
+All data except the cutoff, truncation in the base variable, and
+column selection are now fixed. Choose a cofinal nonzero minor
+with $H$ large enough for the following version of \src{6.11}:
+\[
+ \Ear+\Ean+e_H<G_{\mathrm{eff}},\qquad
+ 1+\Ear+\Ean+e_H<c_H,\qquad
+ \frac{K(1+\lfloor H/w_0\rfloor)L_H}{M_H}\le\eta.
+\]
+The limits \eqref{eq:cap}, \src{5.32}--\src{5.35}, and
+\eqref{eq:dimension} ensure these inequalities eventually.
+Equations \eqref{eq:lower} and \eqref{eq:upper} are the
+dyadic comparison in \src{6.9}--\src{6.10}. In the collision
+branch the upper bound is strictly below $-1-\Ear$, which is
+at most the lower bound since $U A'\ge0$ and
+$(1-U)\meanW\ge0$. In the displacement branch the gap before
+errors is
+\begin{align*}
+ -1+UA'+(1-U)\meanW+\nu(A'-\meanW)
+    &=\nu_{\mathrm{eff}}A'-1-(\nu_{\mathrm{eff}}-1)\meanW\\
+    &\ge G_{\mathrm{eff}},
+\end{align*}
+using $\meanW\le\theta$. The strict error margin rules out this
+branch as well. This contradicts the hypothesized family and
+proves Theorem~\ref{thm:main}.
+
+\section{Binary exponent and digit consequences}
+
+\begin{corollary}
+With the denominator $2^n$ counted as written, $\mu_2(\Omega)=1$.
+Equivalently, the binary approximation exponent $v_2(\Omega)=0$.
+\end{corollary}
+\begin{proof}
+For an irrational $x$ define $\mu_2(x)$ as the supremum of
+$\nu>0$ for which $|x-p/2^n|<2^{-\nu n}$ has an integer $p$
+for infinitely many $n$. Define $v_2(x)$ as the supremum of
+$v\ge0$ for which $\|2^n x\|<2^{-vn}$ for infinitely many $n$,
+where $\|\cdot\|$ is distance to the nearest integer.
+Nearest-integer rounding gives $|x-p/2^n|\le 2^{-n-1}$,
+hence $\mu_2(x)\ge1$. Minimizing over $p$ and multiplying by $2^n$
+gives $\mu_2(x)=1+v_2(x)$, also in the case of an infinite
+supremum. Irrationality of $\Omega$ follows from \cite{chud},
+and Theorem~\ref{thm:main} with $\delta=0$ gives
+$\mu_2(\Omega)\le1$.
+\end{proof}
+
+\begin{corollary}
+In the binary fractional digits of $\Omega$, a run of either
+digit starting after the first $n$ digits has length $o(n)$.
+For each fixed period length $d\ge1$, the maximum length of a
+match with the infinite repetition of a word of length $d$ at
+that position is $o(n)$, uniformly over those words.
+\end{corollary}
+\begin{proof}
+Keep the integer part and the first $n$ digits, then repeat the
+given word forever. If its integer value is $w\in[0,2^d-1]$
+and $P$ is the integer represented by the integer part and
+prefix after scaling by $2^n$, the resulting rational is
+$((2^d-1)P+w)/((2^d-1)2^n)$. This formula covers the all-one
+word, whose tail carries into the prefix. A match of length
+$R$ puts the rational and $\Omega$ in the same closed binary
+interval of length $2^{-(n+R)}$. Fix $0<s<1$ and use
+Theorem~\ref{thm:main} with $\delta=s$ and $\nu=1+2s$.
+For all large $n$, $2^d-1\le((2^d-1)2^n)^s$, and the two
+error bounds give
+$R<2sn+(1+2s)\log_2(2^d-1)$.
+Thus the limsup of $R/n$ is at most $2s$, for every $s>0$
+sufficiently small. The bound is uniform in the word.
+Taking $d=1$ covers both digits.
+\end{proof}
+
+\appendix
+\section{Constants for the numerical controls}
+
+The Python controls use rational upper bounds
+$c_{\mathrm{lcm}}<6$, $C_0<256$ and $C_w<256$, and
+$\kappa>1/8$. Here are concrete choices for the latter two
+upper bounds. In this appendix $S(z)$ denotes the theta
+multiplier of \src{5.3}. We have $2\le\Omega\le4$ by bounding its
+integrand between $1$ and $(1-t)^{-1/2}$. On the fundamental
+square $|\operatorname{Re} z|,|\operatorname{Im}z|\le\Omega/2$,
+the imaginary part of $\zeta(z)=z/\Omega-(1+\mathrm i)/2$
+has absolute value at most one. Completing the square in the
+theta series gives
+$|S(z)|\le4\exp(\pi(\operatorname{Im}\zeta(z))^2)$:
+on each side of the centre of the shifted Gaussian, the distances
+of successive integers are at least $0,1,2,\ldots$, and
+$\sum_{j\ge0}e^{-\pi j^2}<2$. In particular $|S|<324$ there.
+
+On the boundary of the square, $|z|\ge\Omega/2$ and
+$|z|\le\Omega$. At lattice shell $j=\max(|a|,|b|)\ge1$ there
+are $8j$ points $\lambda=\Omega(a+\mathrm i b)$. Along the
+segment from $0$ to $z$ their distance is at least
+$\Omega(j-1/2)\ge\Omega j/2$. The difference
+$(z-\lambda)^{-2}-\lambda^{-2}$ in the Weierstrass series is
+bounded in modulus by $16/(\Omega^2j^3)$ by integrating its
+derivative along that segment. Using $\sum_{j\ge1}j^{-2}\le2$,
+we obtain $|\wp(z)|\le260/\Omega^2\le65$ on the boundary.
+Termwise differentiation likewise gives
+$|\wp'(z)/2|\le136/\Omega^3\le17$. Both $S^2\wp$ and
+$S^3\wp'/2$ are entire by Lemma~5.1 of \cite{chud}; the
+maximum modulus principle extends their boundary bounds
+$324^2\cdot65$ and $324^3\cdot17$ over the square. The
+Gaussian-normalized moduli in \src{5.7} are lattice-periodic,
+so we may use $C_g=2^{32}$ in \src{5.8} on the whole plane.
+The inverse multiplier constant at the row centres is $1$ by
+\src{5.6}, since $\Theta(0)\ge1$. Only those values enter the
+determinant transport. With $|z_*|=\Omega/\sqrt2$, we have
+$r_*/\Omega\le21/4$ by \src{5.26}.
+Consequently $C_0<32+4\cdot7^2<256$ in \src{5.30}, and
+$C_w\le 4(3/2)(6\Omega)\le144$.
+
+For both $\delta=0$ and $\delta=1/4$ with $\nu=3/2$, the script
+takes
+\[
+ \theta=\tfrac45,\quad A=\tfrac{223}{250},\quad B=\tfrac{3573}{4000},
+ \quad C=\tfrac{559}{500},\quad \eta=\tfrac1{1000},\quad m=24000.
+\]
+The gaps $G_{\mathrm{eff}}$ are $2777/100000$ and $4993/1000000$,
+respectively. The finite-cutoff certificate bounds the simplex
+counts by volumes and the error logarithms by integer bit lengths.
+The trial weights illustrate the scalar inequalities. In
+the proof, the separated weights come from the approximations
+hypothesized in the contradiction, and EPA supplies the cofinal
+nonzero minors.
+
+\begin{thebibliography}{9}
+\bibitem{chud} G.~V. Chudnovsky, \emph{The irrationality exponent of
+ the lemniscate period: A determinant proof with a Lean 4 formalization},
+ \href{https://arxiv.org/abs/2610.26539v1}{arXiv:2610.26539v1} (2026).
+\bibitem{chudpowers} G.~V. Chudnovsky and D.~V. Chudnovsky,
+ \emph{Irrationality exponents of real CM elliptic periods and powers
+ of the lemniscate period},
+ \href{https://arxiv.org/abs/2610.31112}{arXiv:2610.31112} (2026).
+\bibitem{ridout} D. Ridout, \emph{Rational approximations to algebraic
+ numbers}, Mathematika 4 (1957), 125--131.
+ \href{https://doi.org/10.1112/S0025579300001182}{DOI}.
+\bibitem{amou} M. Amou and Y. Bugeaud, \emph{Exponents of Diophantine
+ approximation and expansions in integer bases}, J. Lond. Math. Soc.
+ 81 (2010), 297--316. \href{https://doi.org/10.1112/jlms/jdp070}{DOI}.
+\bibitem{bugeaud} Y. Bugeaud, \emph{Distribution Modulo One and
+ Diophantine Approximation}, Cambridge University Press (2012), Ch.~7.
+\bibitem{yu} Y.-K. Yu, \emph{The base-$b$ irrationality exponent of
+ $\pi$ is one}, \href{https://hexagonmath.org/2612.00356v3}
+ {Hexagon:2612.00356v3} (2026).
+\bibitem{yuridout} Y.-K. Yu, \emph{Ridout's theorem for $\pi$},
+ \href{https://hexagonmath.org/2612.00506v1}{Hexagon:2612.00506v1} (2026).
+\bibitem{krisman} S. Krisman, \emph{The base-$b$ irrationality exponent
+ of the logarithm of a rational number is one},
+ \href{https://hexagonmath.org/2612.00426v1}{Hexagon:2612.00426v1} (2026).
+\bibitem{krismanridout} S. Krisman, \emph{Ridout's theorem for logarithms
+ of rational numbers: the denominator form},
+ \href{https://hexagonmath.org/2612.00577v1}{Hexagon:2612.00577v1} (2026).
+\end{thebibliography}
+\end{document}
