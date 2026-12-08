@@ -6,16 +6,27 @@ import re
 import sys
 
 root = Path(__file__).resolve().parents[1]
-declarations = re.findall(r"^#print axioms (\S+)$", (root / "Axioms.lean").read_text(), re.M)
+audit_source = (root / "Axioms.lean").read_text()
+declared_endpoints = re.findall(r"^#check (LemniscateDyadic\.omega_\w+)$", audit_source, re.M)
+public_endpoints = {
+    f"LemniscateDyadic.{name}"
+    for module in ("Final.lean", "FiniteSmooth.lean")
+    for name in re.findall(r"^theorem (omega_\w+)\b", (root / "LemniscateDyadic" / module).read_text(), re.M)
+}
+declarations = re.findall(r"^#print axioms (\S+)$", audit_source, re.M)
 records = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", Path(sys.argv[1]).read_text())
 reported = {name: set(dependencies.split(", ")) for name, dependencies in records}
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 
 if not declarations or len(set(declarations)) != len(declarations):
     raise SystemExit("Expected a nonempty list of distinct declarations.")
+if len(declared_endpoints) != len(public_endpoints) or set(declared_endpoints) != public_endpoints:
+    raise SystemExit("The endpoint list must include every public fixed-base, dyadic and finite-prime statement.")
+if not public_endpoints.issubset(declarations):
+    raise SystemExit("The axiom audit must include every public endpoint.")
 if len(records) != len(declarations) or set(declarations) != reported.keys():
     raise SystemExit("The audit output is missing declarations or contains unexpected records.")
 for name in declarations:
     if reported[name] != allowed:
         raise SystemExit(f"{name} depends on {sorted(reported[name])}, expected {sorted(allowed)}")
-print(f"Verified the dependency set of {len(declarations)} declarations.")
+print(f"Verified the dependency set of {len(declarations)} declarations, including {len(public_endpoints)} endpoints.")

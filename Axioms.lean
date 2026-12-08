@@ -1,17 +1,33 @@
-import LemniscateDyadic.Final
+import LemniscateDyadic.FiniteSmooth
 
 #check LemniscateDyadic.omega_partly_dyadic
 #check LemniscateDyadic.omega_pure_dyadic
 #check LemniscateDyadic.omega_dyadic_irrationality_exponent
 #check LemniscateDyadic.omega_dyadic_approximation_exponent
+#check LemniscateDyadic.omega_partly_base
+#check LemniscateDyadic.omega_pure_base
+#check LemniscateDyadic.omega_base_irrationality_exponent
+#check LemniscateDyadic.omega_base_approximation_exponent
+#check LemniscateDyadic.omega_partly_smooth_finite_S
+#check LemniscateDyadic.omega_pure_smooth_finite_S
+#check LemniscateDyadic.omega_smooth_irrationality_exponent
+#check LemniscateDyadic.omega_smooth_approximation_exponent
 
 #print axioms LemniscateDyadic.omega_partly_dyadic
 #print axioms LemniscateDyadic.omega_pure_dyadic
 #print axioms LemniscateDyadic.omega_dyadic_irrationality_exponent
 #print axioms LemniscateDyadic.omega_dyadic_approximation_exponent
+#print axioms LemniscateDyadic.omega_partly_base
+#print axioms LemniscateDyadic.omega_pure_base
+#print axioms LemniscateDyadic.omega_base_irrationality_exponent
+#print axioms LemniscateDyadic.omega_base_approximation_exponent
+#print axioms LemniscateDyadic.omega_partly_smooth_finite_S
+#print axioms LemniscateDyadic.omega_pure_smooth_finite_S
+#print axioms LemniscateDyadic.omega_smooth_irrationality_exponent
+#print axioms LemniscateDyadic.omega_smooth_approximation_exponent
 #print axioms LemniscateDyadic.explicit_bound_of_norm_transfer
 #print axioms LemniscateDyadic.eventual_analytic_bound
-#print axioms LemniscateDyadic.selected_minor_dyadic_lower
+#print axioms LemniscateDyadic.selected_minor_base_lower
 #print axioms LemniscateDyadic.selected_minor_power
 #print axioms LemniscateDyadic.cleared_entry_expansion
 #print axioms LemniscateDyadic.supported_power_dvd_det
