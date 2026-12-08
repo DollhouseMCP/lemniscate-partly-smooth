@@ -1,6 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{1em}
 \newtheorem{theorem}{Theorem}
@@ -14,7 +15,8 @@
 \newcommand{\Ear}{E_{\mathrm{ar}}}
 \newcommand{\Ean}{E_{\mathrm{an}}}
 \title{Dyadic approximation to the lemniscate period}
-\author{Private working draft}
+\author{Mick Darling\\Dollhouse Research}
+\hypersetup{pdfauthor={Mick Darling}}
 \date{December 2026}
 
 \begin{document}
@@ -29,8 +31,11 @@ integer minor and applies his analytic estimate to the same selected
 minor at the actual approximation exponent. In particular,
 $\mu_2(\Omega)=1$ and $v_2(\Omega)=0$, and every fixed binary word can
 match its periodic repetition for only sublinear length relative to the
-starting position. This argument has yet to be formalized in Lean~4.
+starting position. The partly dyadic bound, the pure dyadic bound,
+and the two binary exponent equalities have been verified in Lean~4.
 \end{abstract}
+
+\section{Introduction}
 
 \begin{theorem}\label{thm:main}
 For $0\le\delta<1$ and $\nu>1+\delta$ there is $Q\ge2$ such that for
@@ -56,6 +61,48 @@ of rationals combines that approach with moving-centre interpolation
 keeping their $x,y$ degrees in the arithmetic labels. Equation numbers
 prefixed by a section number in the discussion below refer to the frozen
 arXiv version \cite{chud}.
+
+\subsection{Methodology, Tooling, and Verification}
+
+The formalization and audit used a portable ensemble of modular
+DollhouseMCP capabilities. The review used
+\nolinkurl{diophantine-transcendence-referee} and
+\nolinkurl{diophantine-restricted-base-audit} for the Diophantine arguments,
+\nolinkurl{lean4-formalization-auditor} and
+\nolinkurl{lean4-statement-and-axiom-audit} for the Lean development, and
+\nolinkurl{research-claims-fact-checker} for research claims.
+
+The iterative author, coordinator, and independent referee workflow
+spanned model families and platforms through OpenAI Codex, Anthropic
+Claude, and Google Antigravity. Mick Darling set the research scope and
+mathematical targets. Jarvis coordinated implementation and verification,
+and an independent referee from a different model family audited the
+proof sources, theorem statements, and continuous integration records.
+
+Mathematical correctness is independent of language models, agents, and
+orchestration. The Lean~4 kernel checks the formal theorems against pinned,
+unmodified upstream dependencies, including Mathlib and Chudnovsky's
+formalization. The permitted axioms are \texttt{propext},
+\texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+The Milestone~2 clean-room GitHub Actions hosted run
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48154128787}{\#48154128787}
+at commit \texttt{7bd136a2} verified all 989 of 989 frozen Chudnovsky
+source files against the pinned manifest and completed a 5,820-job Lean~4
+build. All 19 of 19 audited declarations, including the four public
+endpoints, depend only on the three standard axioms above. For independent
+kernel replay, \texttt{lean4export} exported the four endpoints and their
+dependencies, and Nanoda checked 123,217 declarations with zero errors.
+The export SHA-256 digest is
+\begin{quote}
+\texttt{5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80}.
+\end{quote}
+
+The four replayed endpoints cover the partly dyadic and pure dyadic bounds
+and the equalities $\mu_2(\Omega)=1$ and $v_2(\Omega)=0$. The binary digit
+consequences below are derived in the text. Extension to general integer
+bases $b\ge2$ and a denominator-form Ridout bound for arbitrary finite
+prime sets $S$ are directions for further work.
 
 \section{The selected arithmetic minor}
 
