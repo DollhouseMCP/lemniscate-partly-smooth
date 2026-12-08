@@ -11,6 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Free runner disk space
+        run: |
+          df -h / "$RUNNER_TEMP"
+          sudo rm -rf -- /usr/share/dotnet /usr/local/lib/android \
+            /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache
+          df -h / "$RUNNER_TEMP"
+
       - name: Fetch and verify the Chudnovsky source pin
         run: bash scripts/fetch_chudnovsky.sh
 
@@ -22,7 +29,10 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Fetch Mathlib cache
-        run: lake exe cache get
+        run: |
+          export MATHLIB_CACHE_DIR="$RUNNER_TEMP/mathlib-cache"
+          lake exe cache get
+          rm -rf -- "$MATHLIB_CACHE_DIR"
 
       - name: Build the dyadic project
         run: lake build
@@ -47,6 +57,8 @@ jobs:
         env:
           LEAN_NUM_THREADS: 2
         run: |
+          df -h / "$RUNNER_TEMP"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/nanoda-target"
           exporter="$RUNNER_TEMP/lean4export"
           checker="$RUNNER_TEMP/nanoda"
           git init -q "$exporter"
@@ -57,4 +69,6 @@ jobs:
           git -C "$checker" fetch -q --depth 1 https://github.com/ammkrn/nanoda_lib.git 7aa17cf6d5aca6a298db935f5a317076db2d1e25
           git -C "$checker" checkout -q --detach FETCH_HEAD
           cargo build --manifest-path "$checker/Cargo.toml" --locked --release -j 2
+          # The replay script expects the checker under its checkout's target directory.
+          ln -s "$CARGO_TARGET_DIR" "$checker/target"
           bash scripts/check_external_kernel.sh "$exporter" "$checker" "$RUNNER_TEMP/dyadic-audit"
