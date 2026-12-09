@@ -1,4 +1,4 @@
-Lemniscate Milestone 5C Gem 2 and Gem 3 Lean 4 validation (LOCAL)
+Lemniscate Milestone 5C Gem 2 and Gem 3 Lean 4 validation (LOCAL and HOSTED)
 Recorded 2026-12-09
 
 Proof and replay configuration revision
@@ -33,3 +33,16 @@ Nanoda exit 0
 Paper build
 Tectonic 0.17.0 compiled 14 pages with zero warnings or overfull boxes.
 All pages were rendered for visual inspection.
+
+Hosted GitHub Actions replay (HOSTED)
+Run #48289997606, job 148254643078, conclusion success
+https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606/job/148254643078
+GitHub test merge 36788bb for PR head 7d68ce9e into base 62f19f9d
+Proof and replay configuration unchanged from 65124f73.
+Build completed successfully (5,846 jobs).
+Audited 64 declarations, including 49 endpoints, with exactly [propext, Classical.choice, Quot.sound].
+PASS: 989 frozen files match SOURCE-MANIFEST.json.
+Nanoda checked 123,906 declarations with zero errors.
+Nanoda exit 0
+Hosted export SHA-256 a19d077435162937bfab40fd3ef38d7f7cf9218925d30b2c68b6748ac82e5f84
+Local export SHA-256 6bbf496d0d186f0cf584e97e284cc6ae9111be8e060c86eeaee087361acc5429

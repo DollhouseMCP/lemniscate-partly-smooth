@@ -44,8 +44,10 @@ rational affine images and the two-sided bound to nonzero rational
 multiples, and derive digit-block, continued-fraction, and mixed-radix
 corollaries. The reciprocal satisfies the same two-sided bound.
 We bound convergent smooth content jointly with the next partial
-quotient, show that fixed $S$-unit linear forms diverge, and rule
-out eventually Sturmian digits for both numbers in every base.
+quotient and show that fixed $S$-unit linear forms diverge.
+If $S$ contains a prime, the supremum of approximation exponents
+for written $S$-unit ratios is zero. We rule out eventually Sturmian
+digits for both numbers in every base.
 Lean~4 verifies all 49 public endpoints, and Nanoda independently
 checks their exported proof dependencies.
 \end{abstract}
@@ -105,8 +107,8 @@ dependencies, including Mathlib and Chudnovsky's formalization.
 The fetch script obtains the latter from \cite{chud} and verifies its
 pinned \nolinkurl{SOURCE-MANIFEST.json} under
 \nolinkurl{vendor/chudnovsky}. Verification matched 989 of 989 frozen
-source files. The Milestone~5A audit covered 49 declarations, including all
-34 public endpoints, with exactly the standard axioms
+source files. The Milestone~5C audit covered 64 declarations, including all
+49 public endpoints, with exactly the standard axioms
 \texttt{[propext, Classical.choice, Quot.sound]} and zero \texttt{sorry}.
 For external kernel replay, \texttt{lean4export} exports the public
 endpoints with their dependencies and Nanoda checks the resulting export.
@@ -117,16 +119,20 @@ The local export SHA-256 is\\
 \nolinkurl{0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e}.
 
 \paragraph{Milestone 5C local replay.}
-The Lean audit covers 64 declarations, including 49 public endpoints.
-The local receipt reports the pinned Nanoda toolchain, export digest,
-and declaration count.
+The local build completed 5,846 Lake jobs and audited 64 declarations,
+including all 49 public endpoints. Pinned Nanoda checked 123,906
+declarations with zero errors and exited with code~0.
 
 \paragraph{Hosted GitHub Actions.}
 The table records each proof head and the commit checked out by the
 hosted job. The Milestone~3 and~4 checkouts were GitHub test merges,
 each with zero file diff against its proof head. The Milestone~5A
 test merge checked PR head \texttt{881947a8}, with proof and replay
-configuration unchanged from \texttt{58f1e4c5}.
+configuration unchanged from \texttt{58f1e4c5}. The Milestone~5C
+test merge \texttt{36788bb} merged PR head \texttt{7d68ce9e} into
+\texttt{62f19f9d}. The hosted job verified the exact standard axiom
+set for all 64 audited declarations and matched all 989 frozen
+Chudnovsky files. Nanoda exited with code~0.
 
 \begin{center}
 \small
@@ -138,6 +144,7 @@ Milestone & Proof head & Checkout & Lean jobs & Audited & Endpoints & Nanoda\\
 3 & \texttt{58c0354c} & \texttt{8a34ead} & 5,822 & 27 & 12 & 123,290\\
 4 & \texttt{958bccf3} & \texttt{809ede4} & 5,826 & 30 & 15 & 123,485\\
 5A & \texttt{58f1e4c5} & \texttt{7c5004d} & 5,842 & 49 & 34 & 123,842\\
+5C & \texttt{65124f73} & \texttt{36788bb} & 5,846 & 64 & 49 & 123,906\\
 \hline
 \end{tabular}
 \end{center}
@@ -155,7 +162,10 @@ SHA-256 digests of the hosted exports are listed below.
 \texttt{d4ef4fc9060c66de6e15e7871e2b8877e3280525660101df89f9d52439cb944d}\\
 \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907}{M5A, run \#48271572907}
 (\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907/job/148190482671}{job 148190482671})\\
-\texttt{5a18214ac522cb41c3859e1fd4ce5bcf35896bf5954fb1e7ca41c43ec4e7fac2}
+\texttt{5a18214ac522cb41c3859e1fd4ce5bcf35896bf5954fb1e7ca41c43ec4e7fac2}\\
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606}{M5C, run \#48289997606}
+(\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606/job/148254643078}{job 148254643078})\\
+\texttt{a19d077435162937bfab40fd3ef38d7f7cf9218925d30b2c68b6748ac82e5f84}
 \end{quote}
 
 \paragraph{Local replay.}
@@ -165,15 +175,20 @@ pretty-printer error.
 
 \begin{quote}
 \small
-M2\quad\texttt{5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80}\\
-M3\quad\texttt{0a6a610b0f180709e958d1e4e962687049add92c075c93e0ee2c79f6ecf821b4}\\
-M4\quad\texttt{09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907}\\
-M5A\quad\texttt{0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e}
+\begin{tabular}{@{}l l@{}}
+M2 & \texttt{5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80}\\
+M3 & \texttt{0a6a610b0f180709e958d1e4e962687049add92c075c93e0ee2c79f6ecf821b4}\\
+M4 & \texttt{09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907}\\
+M5A & \texttt{0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e}\\
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/blob/7d68ce9ebf4b8860af9903233a65e6136908b270/validation/milestone5c-gem2-gem3-lean4.txt}{M5C} & \texttt{6bbf496d0d186f0cf584e97e284cc6ae9111be8e060c86eeaee087361acc5429}
+\end{tabular}
 \end{quote}
 
 The next sections give the dyadic argument and its digit
 consequences. Sections~\ref{sec:extensions}--\ref{sec:affine} give the
-general-base, finite-prime, and affine results and the remaining corollaries.
+general-base, finite-prime, and affine results and their corollaries.
+Section~\ref{sec:reciprocal} treats the reciprocal, convergents,
+$S$-unit ratios and linear forms, and mechanical words.
 
 \section{The selected arithmetic minor}
 
@@ -815,8 +830,11 @@ The substitution $s=\sqrt2\,t/\sqrt{1+t^2}$ gives
 $\Omega=\sqrt2\,K(1/\sqrt2)$. Gauss's formula and homogeneity of the
 arithmetic-geometric mean then give
 $\Omega^{-1}=\operatorname{AGM}(1,\sqrt2)/\pi$.
-DLMF equations \href{https://dlmf.nist.gov/5.12.E1}{5.12.1} and \href{https://dlmf.nist.gov/19.8.E5}{19.8.5}.
-
+(These classical identities provide mathematical context
+\href{https://dlmf.nist.gov/5.12.E1}{DLMF 5.12.1},
+\href{https://dlmf.nist.gov/19.8.E5}{DLMF 19.8.5}.
+Lean formalizes every reciprocal endpoint directly for the reciprocal
+$\Omega^{-1}$ of the defining integral.)
 
 \begin{theorem}[Two-sided approximation of the reciprocal]
 For every finite prime set $S$ and every $\varepsilon>0$,
@@ -826,6 +844,7 @@ $p\ne0$ satisfy
   \left|\Omega^{-1}-\frac pq\right|
     >s_S(|p|)s_S(q)q^{-2-\varepsilon}.
 \]
+The same two-sided bound specializes to coprime pairs.
 For two $S$-smooth entries the error exceeds $q^{-\varepsilon}$.
 The denominator-only bound also holds for $p=0$. It implies
 the partly smooth bound in each base $b\ge2$,
@@ -833,6 +852,16 @@ $\mu_b(\Omega^{-1})=1$, and the equal-block estimate
 $L<s+\varepsilon(i+s)$ from Section~\ref{sec:equal-blocks}
 for the reciprocal.
 \end{theorem}
+
+{\raggedright
+The endpoints, in order, are
+\nolinkurl{omega_inv_twosided_ridout_nonzero},
+\nolinkurl{omega_inv_twosided_ridout_reduced},
+\nolinkurl{omega_inv_S_unit_ridout},
+\nolinkurl{omega_inv_partly_smooth_finite_S},
+\nolinkurl{omega_inv_partly_base},
+\nolinkurl{omega_inv_base_irrationality_exponent}, and
+\nolinkurl{omega_inv_equal_block_separation}.\par}
 
 \begin{proof}
 Put $y=p/q$ and $x=\Omega^{-1}$. If $|x-y|\ge x/2$, then
@@ -866,6 +895,12 @@ set $S$ and $\varepsilon>0$, eventually
 In particular both $\log s_S(|p_k|)/\log q_k$ and
 $v_\ell(|p_k|)/\log q_k$ tend to zero, for every prime $\ell$.
 \end{corollary}
+
+{\raggedright
+The endpoints are \nolinkurl{omega_convergent_coupled_smooth_decay},
+\nolinkurl{omega_convergent_numerator_smooth_content}, and
+\nolinkurl{omega_convergent_numerator_valuation}.\par}
+
 \begin{proof}
 The convergents tend to $\Omega>0$, and $q_k\to\infty$, so the
 two-sided theorem applies eventually. Combine it with Mathlib's
@@ -883,10 +918,16 @@ $H=\max(u,v)$ sufficiently large,
 \[
         |au-bv\Omega|>H^{1-\varepsilon}.
 \]
-If $S$ contains a prime, the supremum of real $\nu$ for which
-$|\Omega-u/v|<v^{-\nu}$ holds for positive $S$-units with arbitrarily
-large written $v$ is zero.
+If $S$ contains a prime, the supremum of real $\nu$ for which the
+written ratios $u/v$ of positive $S$-units satisfy
+$|\Omega-u/v|<v^{-\nu}$ with arbitrarily large written $v$ is zero.
 \end{corollary}
+
+{\raggedright
+The endpoints are \nolinkurl{omega_S_unit_linear_form_diverges}
+and \nolinkurl{omega_S_unit_approximation_exponent_zero} for the
+supremum over exponents for written $S$-unit ratios.\par}
+
 \begin{proof}
 Put $y=(b/a)\Omega$ and $C=2(|y|+1)$.
 For $u>Cv$, the absolute value is at least $H/2$.
@@ -899,6 +940,12 @@ For each $\nu<0$, taking $u=v=r^j$ for a prime $r\in S$ gives
 a fixed error and a right-hand side tending to infinity.
 \end{proof}
 
+The classical Morse--Hedlund equivalence
+\cite[Ch.~2, Thm.~2.1.13]{lothaire} characterizes Sturmian words over a
+two-letter alphabet as lower or upper mechanical words of irrational
+slope $\alpha\in(0,1)$, and Lean formalizes only the mechanical-word
+formulation via \nolinkurl{mechanicalDigit}.
+
 \begin{theorem}[No eventually mechanical digits]
 In every integer base $b\ge2$, the fractional digits of $\Omega$ and
 $\Omega^{-1}$ have no tail equal to a lower or upper mechanical word
@@ -906,6 +953,12 @@ of irrational slope $\alpha\in(0,1)$. This holds for every real
 intercept $\rho$, every starting index $N_0$, and any distinct
 digits $d_0,d_1$.
 \end{theorem}
+
+{\raggedright
+The general obstruction from equal-block separation is
+\nolinkurl{not_eventually_sturmian_of_equal_block_separation},
+and the two applications are \nolinkurl{omega_not_eventually_sturmian}
+and \nolinkurl{omega_inv_not_eventually_sturmian}.\par}
 
 \begin{proof}
 For the lower word, put $t_j=j\alpha+\rho$ and use $d_0$ when
@@ -1000,7 +1053,7 @@ and determinant-cutoff margins for its trial weights. The denominator
 cutoffs in Theorem~\ref{thm:main} and Corollary~\ref{cor:pure-dyadic}
 are non-effective.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 \setlength{\itemsep}{0pt}
 \bibitem{chud} G.~V. Chudnovsky, \emph{The irrationality exponent of
  the lemniscate period: A determinant proof with a Lean 4 formalization},
@@ -1029,5 +1082,8 @@ are non-effective.
 \bibitem{krismanridout} S. Krisman, \emph{Ridout's theorem for logarithms
  of rational numbers: the denominator form},
  \href{https://hexagonmath.org/2612.00577v1}{Hexagon:2612.00577v1} (2026).
+\bibitem{lothaire} M. Lothaire, \emph{Algebraic Combinatorics on Words},
+ Cambridge University Press (2002),
+ \href{https://www.cambridge.org/core/books/abs/algebraic-combinatorics-on-words/sturmian-words/D7AD019B0546AE7258C6B38B13F14CAE}{Ch.~2}.
 \end{thebibliography}
 \end{document}
