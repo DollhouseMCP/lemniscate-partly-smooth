@@ -1,4 +1,4 @@
-import LemniscateDyadic.TwoSided
+import LemniscateDyadic.Gaussian
 
 #check LemniscateDyadic.omega_partly_dyadic
 #check LemniscateDyadic.omega_pure_dyadic
@@ -15,6 +15,19 @@ import LemniscateDyadic.TwoSided
 #check LemniscateDyadic.omega_twosided_ridout_reduced
 #check LemniscateDyadic.omega_twosided_ridout_nonzero
 #check LemniscateDyadic.omega_S_unit_ridout
+#check LemniscateDyadic.omega_gaussian_partly_base
+#check LemniscateDyadic.omega_gaussian_pure_base
+#check LemniscateDyadic.omega_gaussian_base_2_add_I
+#check LemniscateDyadic.omega_gaussian_twosided_ridout_reduced
+#check LemniscateDyadic.omega_gaussian_twosided_ridout_nonzero
+#check LemniscateDyadic.omega_gaussian_S_unit_ridout
+#check LemniscateDyadic.omega_gaussian_base_irrationality_exponent
+#check LemniscateDyadic.omega_lucas_pair_nonapprox
+#check LemniscateDyadic.omega_lucas_pair_2_add_I_nonapprox
+#check LemniscateDyadic.omega_gaussian_multiple_twosided_ridout
+#check LemniscateDyadic.omega_gaussian_multiple_S_unit_ridout
+#check LemniscateDyadic.omega_gaussian_multiple_pure_base
+#check LemniscateDyadic.omega_gaussian_multiple_base_exponent
 
 #print axioms LemniscateDyadic.omega_partly_dyadic
 #print axioms LemniscateDyadic.omega_pure_dyadic
@@ -46,3 +59,16 @@ import LemniscateDyadic.TwoSided
 #print axioms LemniscateDyadic.Binary.sharp
 #print axioms LemniscateDyadic.Binary.pure_of_partly
 #print axioms LemniscateDyadic.Binary.exponents
+#print axioms LemniscateDyadic.omega_gaussian_partly_base
+#print axioms LemniscateDyadic.omega_gaussian_pure_base
+#print axioms LemniscateDyadic.omega_gaussian_base_2_add_I
+#print axioms LemniscateDyadic.omega_gaussian_twosided_ridout_reduced
+#print axioms LemniscateDyadic.omega_gaussian_twosided_ridout_nonzero
+#print axioms LemniscateDyadic.omega_gaussian_S_unit_ridout
+#print axioms LemniscateDyadic.omega_gaussian_base_irrationality_exponent
+#print axioms LemniscateDyadic.omega_lucas_pair_nonapprox
+#print axioms LemniscateDyadic.omega_lucas_pair_2_add_I_nonapprox
+#print axioms LemniscateDyadic.omega_gaussian_multiple_twosided_ridout
+#print axioms LemniscateDyadic.omega_gaussian_multiple_S_unit_ridout
+#print axioms LemniscateDyadic.omega_gaussian_multiple_pure_base
+#print axioms LemniscateDyadic.omega_gaussian_multiple_base_exponent

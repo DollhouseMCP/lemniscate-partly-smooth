@@ -1,0 +1,2 @@
+import LemniscateDyadic.Spec
+import LemniscateDyadic.Gaussian

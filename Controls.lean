@@ -2,6 +2,7 @@ import LemniscateDyadic.Spec
 import LemniscateDyadic.TwoSided
 import LemniscateDyadic.Selection
 import LemniscateDyadic.TwoSidedSmoke
+import LemniscateDyadic.GaussianCorollaries
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -481,3 +482,143 @@ example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
       (q : ℝ) ^ (-ε) <
         |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
   omega_S_unit_ridout S ε hε
+
+example (base : GaussianInt) (hb : 1 < ‖(base : ℂ)‖) :
+    ∀ (δ ν : ℝ), 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+      ∃ Q : ℝ, 2 ≤ Q ∧ ∀ (p q c : GaussianInt) (n : ℕ), Q ≤ ‖(q : ℂ)‖ →
+        q = c * base ^ n → ‖(c : ℂ)‖ ≤ ‖(q : ℂ)‖ ^ δ →
+        ‖(q : ℂ)‖ ^ (-ν) < ‖((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) -
+          (p : ℂ) / (q : ℂ)‖ :=
+  omega_gaussian_partly_base base hb
+
+example (base : GaussianInt) (hb : 1 < ‖(base : ℂ)‖)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ p : GaussianInt,
+      ‖(base : ℂ)‖ ^ (-(1 + ε) * (n : ℝ)) <
+        ‖((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) -
+          (p : ℂ) / ((base : ℂ) ^ n)‖ :=
+  omega_gaussian_pure_base base hb ε hε
+
+example (ε : ℝ) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ p : GaussianInt,
+      (5 : ℝ) ^ (-(1 + ε) * (n : ℝ) / 2) <
+        ‖((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) -
+          (p : ℂ) / ((2 + Complex.I) ^ n)‖ :=
+  omega_gaussian_base_2_add_I ε hε
+
+section
+
+open LemniscateDyadic.GaussianProof Polynomial
+
+private noncomputable def splitPrimeCleared : Matrix (Fin 3) (Fin 3) GaussianInt :=
+  fun r s => clearedEntry
+    (⟨1, fun _ : Fin 1 => X, fun _ => 1, fun _ => 2⟩ : ClearingData 1)
+    (fun _ => (![1, 2, 3] : Fin 3 → GaussianInt) r) (fun _ => gaussianTwoAddI)
+    ((![0, 0, 1] : Fin 3 → ℕ) r) 0 0 (fun _ => 0) (fun _ => s.val)
+
+example : splitPrimeCleared.det = 3 * gaussianTwoAddI ∧
+    gaussianTwoAddI ∣ splitPrimeCleared.det ∧ ¬ gaussianTwoSubI ∣ splitPrimeCleared.det := by
+  have hsquare (a b : GaussianInt) :
+      (C a + C b * X) ^ 2 = C (a ^ 2) + C (2 * a * b) * X + C (b ^ 2) * X ^ 2 := by
+    simp only [map_mul, map_pow, map_ofNat]
+    ring
+  have hsquareCoeff (a b : GaussianInt) (k : ℕ) :
+      ((C a + C b * X) ^ 2).coeff k = (if k = 0 then a ^ 2 else 0) +
+        (if k = 1 then 2 * a * b else 0) + (if k = 2 then b ^ 2 else 0) := by
+    rw [hsquare]
+    simp only [coeff_add, coeff_C, coeff_C_mul_X, coeff_C_mul_X_pow]
+  have h : splitPrimeCleared = !![1, 1, 1; 1, 2, 4; 0, gaussianTwoAddI, 6 * gaussianTwoAddI] := by
+    apply Matrix.ext
+    intro r s
+    fin_cases r <;> fin_cases s <;>
+      simp only [splitPrimeCleared, GaussianProof.clearedEntry, Fin.prod_univ_one, Matrix.of_apply,
+        Nat.sub_zero, pow_zero, pow_one, one_mul, Nat.choose_zero_right, Nat.cast_one,
+        mul_one, one_pow, map_one, hsquareCoeff, coeff_one, coeff_C, coeff_add, coeff_C_mul_X] <;> decide +kernel
+  have hdet : splitPrimeCleared.det = 3 * gaussianTwoAddI := by
+    rw [h, Matrix.det_fin_three]
+    decide +kernel
+  rw [hdet]
+  refine ⟨rfl, dvd_mul_left _ _, ?_⟩
+  rw [← EuclideanDomain.mod_eq_zero]
+  decide +kernel
+
+example : ¬ GaussianPrimeSet {gaussianTwoAddI, (⟨1, -2⟩ : GaussianInt)} := by
+  intro h
+  apply h.2 gaussianTwoAddI (by simp) ⟨1, -2⟩ (by simp)
+    (by decide +kernel)
+  exact ⟨⟨⟨0, -1⟩, ⟨0, 1⟩, by decide +kernel, by decide +kernel⟩, by decide +kernel⟩
+
+end
+
+example (S : Finset GaussianInt) (hS : GaussianPrimeSet S) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℝ, 2 ≤ Q ∧ ∀ (p q : GaussianInt), Q ≤ ‖(q : ℂ)‖ → p ≠ 0 → IsCoprime p q →
+      ‖(gaussianSmoothPart S p : ℂ)‖ * ‖(gaussianSmoothPart S q : ℂ)‖ * ‖(q : ℂ)‖ ^ (-(2 + ε)) <
+        ‖((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) - (p : ℂ) / (q : ℂ)‖ :=
+  omega_gaussian_twosided_ridout_reduced S hS ε hε
+
+example (S : Finset GaussianInt) (hS : GaussianPrimeSet S) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℝ, 2 ≤ Q ∧ ∀ (p q : GaussianInt), Q ≤ ‖(q : ℂ)‖ → p ≠ 0 →
+      ‖(gaussianSmoothPart S p : ℂ)‖ * ‖(gaussianSmoothPart S q : ℂ)‖ * ‖(q : ℂ)‖ ^ (-(2 + ε)) <
+        ‖((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) - (p : ℂ) / (q : ℂ)‖ :=
+  omega_gaussian_twosided_ridout_nonzero S hS ε hε
+
+example (S : Finset GaussianInt) (hS : GaussianPrimeSet S) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℝ, 2 ≤ Q ∧ ∀ (p q : GaussianInt), Q ≤ ‖(q : ℂ)‖ → p ≠ 0 →
+      GaussianSupported S p → GaussianSupported S q →
+      ‖(q : ℂ)‖ ^ (-ε) <
+        ‖((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) - (p : ℂ) / (q : ℂ)‖ :=
+  omega_gaussian_S_unit_ridout S hS ε hε
+
+example (base : GaussianInt) (hb : 1 < ‖(base : ℂ)‖) :
+    sSup {ν : ℝ | 0 < ν ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ ∃ p : GaussianInt,
+      ‖((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) -
+        (p : ℂ) / (base : ℂ) ^ n‖ < ‖(base : ℂ)‖ ^ (-(n : ℝ) * ν)} = (1 : ℝ) :=
+  omega_gaussian_base_irrationality_exponent base hb
+
+example (base : GaussianInt) (hb : 1 < ‖(base : ℂ)‖)
+    (ε : ℝ) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ a b : ℤ,
+      ‖(base : ℂ)‖ ^ (-ε * (n : ℝ)) <
+        max |(2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) * ((base ^ n).re : ℝ) - (a : ℝ)|
+          |(2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) * ((base ^ n).im : ℝ) - (b : ℝ)| :=
+  omega_lucas_pair_nonapprox base hb ε hε
+
+example (ε : ℝ) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ a b : ℤ,
+      (5 : ℝ) ^ (-ε * (n : ℝ) / 2) <
+        max |(2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) * ((gaussianTwoAddI ^ n).re : ℝ) - (a : ℝ)|
+          |(2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) * ((gaussianTwoAddI ^ n).im : ℝ) - (b : ℝ)| :=
+  omega_lucas_pair_2_add_I_nonapprox ε hε
+
+example (r s : GaussianInt) (hr : r ≠ 0) (hs : s ≠ 0)
+    (S : Finset GaussianInt) (hS : GaussianPrimeSet S) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℝ, 2 ≤ Q ∧ ∀ p q : GaussianInt, Q ≤ ‖(q : ℂ)‖ → p ≠ 0 →
+      ‖(gaussianSmoothPart S p : ℂ)‖ * ‖(gaussianSmoothPart S q : ℂ)‖ * ‖(q : ℂ)‖ ^ (-(2 + ε)) <
+        ‖((r : ℂ) / (s : ℂ)) *
+          ((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) - (p : ℂ) / (q : ℂ)‖ :=
+  omega_gaussian_multiple_twosided_ridout r s hr hs S hS ε hε
+
+example (r s : GaussianInt) (hr : r ≠ 0) (hs : s ≠ 0)
+    (S : Finset GaussianInt) (hS : GaussianPrimeSet S) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℝ, 2 ≤ Q ∧ ∀ p q : GaussianInt, Q ≤ ‖(q : ℂ)‖ → p ≠ 0 →
+      GaussianSupported S p → GaussianSupported S q → ‖(q : ℂ)‖ ^ (-ε) <
+        ‖((r : ℂ) / (s : ℂ)) *
+          ((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) - (p : ℂ) / (q : ℂ)‖ :=
+  omega_gaussian_multiple_S_unit_ridout r s hr hs S hS ε hε
+
+example (r s : GaussianInt) (hr : r ≠ 0) (hs : s ≠ 0)
+    (base : GaussianInt) (hb : 1 < ‖(base : ℂ)‖) (ε : ℝ) (hε : 0 < ε) :
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ p : GaussianInt,
+      ‖(base : ℂ)‖ ^ (-(1 + ε) * (n : ℝ)) <
+        ‖((r : ℂ) / (s : ℂ)) *
+          ((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) -
+          (p : ℂ) / (base : ℂ) ^ n‖ :=
+  omega_gaussian_multiple_pure_base r s hr hs base hb ε hε
+
+example (r s : GaussianInt) (hr : r ≠ 0) (hs : s ≠ 0)
+    (base : GaussianInt) (hb : 1 < ‖(base : ℂ)‖) :
+    sSup {ν : ℝ | 0 < ν ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ ∃ p : GaussianInt,
+      ‖((r : ℂ) / (s : ℂ)) *
+          ((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) -
+        (p : ℂ) / (base : ℂ) ^ n‖ < ‖(base : ℂ)‖ ^ (-(n : ℝ) * ν)} = (1 : ℝ) :=
+  omega_gaussian_multiple_base_exponent r s hr hs base hb
