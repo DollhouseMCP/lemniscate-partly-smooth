@@ -18,11 +18,15 @@ The proof uses G. V. Chudnovsky’s elliptic interpolation minor from *The irrat
 
 Yin-Kai Yu’s *Ridout's theorem for $\pi$* ([arXiv:2612.11441v1, §§2–4](https://arxiv.org/html/2612.11441v1#S2)) already uses two row decompositions of one cleared minor, numerator tags of the form `(Taylor order, additive degree)`, and a subsequence of normalized valuation profiles for $\pi$. Milestone 4 transfers these mechanisms to Chudnovsky’s actual elliptic interpolation minor for $\Omega$. It proves the elliptic cap on low-weight labels, the Bézout argument for combining prime-power divisibility and unscaling the minor, and the analytic collision bound for $U>1$, where $U$ is the total valuation weight.
 
-The [paper](paper/dyadic-lemniscate.pdf) is by Mick Darling, Dollhouse Research. It includes the dyadic proof, the Milestone 3 and 4 theorem statements and proof summaries, and a repeated-block consequence of the Milestone 3 denominator bound following [Yu, §5.2](https://arxiv.org/html/2612.11441v1#S5.SS2). Build the [TeX source](paper/dyadic-lemniscate.tex) with `tectonic paper/dyadic-lemniscate.tex`.
+The [paper](paper/dyadic-lemniscate.pdf) is by Mick Darling, Dollhouse Research. It includes the dyadic proof and the Milestone 3 and 4 theorem statements and proof summaries. The bounds on binary digit runs and periodic word matches (Corollary 4) and the equal-block separation estimate (Section 8.2) are prose deductions outside the 15 Lean-verified endpoints. The equal-block argument follows [Yu, §5.2](https://arxiv.org/html/2612.11441v1#S5.SS2).
+
+Build the [TeX source](paper/dyadic-lemniscate.tex) with `tectonic paper/dyadic-lemniscate.tex`.
 
 ## Verification
 
-The final Lean 4 audit covered 30 declarations, including all 15 public endpoints, with exactly `[propext, Classical.choice, Quot.sound]` and zero `sorry`. Verification matched all 989 of 989 frozen Chudnovsky files to the pinned manifest. `lean4export` exported the endpoints and their dependencies for external kernel replay with Nanoda.
+The formalization and review used Dollhouse multi-agent orchestration across multiple AI providers (OpenAI Codex, Anthropic Claude, and Google Antigravity). The review used Dollhouse expert ensembles, including the adversarial Paper-to-Lean alignment ensemble `lean4-paper-alignment-redteam` alongside `diophantine-transcendence-referee`, `diophantine-restricted-base-audit`, `lean4-formalization-auditor`, `lean4-statement-and-axiom-audit`, and `research-claims-fact-checker`.
+
+Mathematical verification of the formal theorems rests on the Lean 4 kernel and pinned, unmodified upstream dependencies. The final audit covered 30 declarations, including all 15 public endpoints, with exactly the standard axioms `[propext, Classical.choice, Quot.sound]` and zero `sorry`. Verification matched all 989 of 989 frozen Chudnovsky files to the pinned manifest. `lean4export` exported the endpoints and their dependencies for external kernel replay with Nanoda.
 
 ### Hosted GitHub Actions
 
@@ -43,3 +47,7 @@ The Milestone 3 and 4 hosted checkouts were GitHub test merges. Each had zero fi
 | 4 | `09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907` | [Local receipt](validation/milestone4-lean4.txt) |
 
 The local Milestone 2 Nanoda replay reported zero typechecker errors and one pretty-printer error. The hosted replay reported zero errors.
+
+## License
+
+The original code and additions are licensed under [Apache-2.0](LICENSE). The upstream Apache-2.0 terms and notices are retained in `vendor/chudnovsky/SOURCE-NOTICE.txt`.

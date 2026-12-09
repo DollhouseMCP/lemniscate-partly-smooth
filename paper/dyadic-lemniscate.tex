@@ -56,16 +56,18 @@ Here $\N$ includes zero. The fraction may be unreduced and $c$ may be even.
 \end{theorem}
 
 Taking $\nu=1+\delta+\varepsilon$ gives the stated bound along any
-sequence of such denominators tending to infinity. Chudnovsky's
-determinant argument gives the ordinary irrationality exponent of
+sequence of such denominators tending to infinity.
+(Theorem~\ref{thm:main} keeps the Milestone~2 dyadic range
+$0\le\delta<1$, and Section~\ref{sec:extensions} extends the bound
+to every integer base $b\ge2$ and $0\le\delta\le1$.)
+Chudnovsky's determinant argument gives the ordinary irrationality exponent of
 $\Omega$ \cite{chud}. The later work of G.~V. and D.~V. Chudnovsky treats
 ordinary exponents for real CM elliptic periods and powers of $\Omega$
 \cite{chudpowers}. The restricted-denominator question is in the
 tradition of Ridout \cite{ridout}, with the exponent conventions of
 Amou--Bugeaud and Bugeaud \cite{amou,bugeaud}. Yin-Kai Yu used common-base divisibility for $\pi$ \cite{yu}.
 His \emph{Ridout's theorem for $\pi$} already gives two row decompositions
-of one cleared minor, the numerator tags (Taylor order, additive degree),
-and a subsequence of normalized valuation profiles
+of one cleared minor and the numerator tags (Taylor order, additive degree)
 \cite[\S\S2--4]{yuridout}. Krisman's work on logarithms
 of rationals combines that approach with moving-centre interpolation
 \cite{krisman,krismanridout}. Here the elliptic normal monomials require
@@ -75,30 +77,30 @@ arXiv version \cite{chud}.
 
 \subsection{Methodology, Tooling, and Verification}
 
-The formalization and audit used a portable ensemble of modular
-DollhouseMCP capabilities. The review used
-\nolinkurl{diophantine-transcendence-referee} and
+Mick Darling set the research scope and mathematical targets. The
+formalization and review used Dollhouse multi-agent orchestration across
+multiple AI providers (OpenAI Codex, Anthropic Claude, and Google
+Antigravity). A coordinator organized implementation and verification,
+and an independent referee from a different model family audited the
+proof sources, theorem statements, and continuous integration records.
+
+The Dollhouse expert ensembles included the adversarial Paper-to-Lean
+alignment ensemble \nolinkurl{lean4-paper-alignment-redteam}.
+The review also used \nolinkurl{diophantine-transcendence-referee} and
 \nolinkurl{diophantine-restricted-base-audit} for the Diophantine arguments,
 \nolinkurl{lean4-formalization-auditor} and
 \nolinkurl{lean4-statement-and-axiom-audit} for the Lean development, and
 \nolinkurl{research-claims-fact-checker} for research claims.
 
-The iterative author, coordinator, and independent referee workflow
-spanned model families and platforms through OpenAI Codex, Anthropic
-Claude, and Google Antigravity. Mick Darling set the research scope and
-mathematical targets. A coordinator organized implementation and
-verification, and an independent referee from a different model family
-audited the proof sources, theorem statements, and continuous integration
-records.
-
-The Lean~4 kernel checks the formal theorems against pinned, unmodified
-upstream dependencies, including Mathlib and Chudnovsky's formalization.
+Mathematical verification of the formal theorems rests on the Lean~4
+kernel, which checks them against pinned, unmodified upstream
+dependencies, including Mathlib and Chudnovsky's formalization.
 The fetch script obtains the latter from \cite{chud} and verifies its
 pinned \nolinkurl{SOURCE-MANIFEST.json} under
 \nolinkurl{vendor/chudnovsky}. Verification matched 989 of 989 frozen
 source files. The final audit covered 30 declarations, including all
-15 public endpoints, used exactly \texttt{[propext, Classical.choice,
-Quot.sound]}, and found zero \texttt{sorry}.
+15 public endpoints, with exactly the standard axioms
+\texttt{[propext, Classical.choice, Quot.sound]} and zero \texttt{sorry}.
 For external kernel replay, \texttt{lean4export} exports the public
 endpoints with their dependencies and Nanoda checks the resulting export.
 
@@ -525,7 +527,7 @@ and Theorem~\ref{thm:main} with $\delta=0$ gives
 $\mu_2(\Omega)\le1$.
 \end{proof}
 
-\begin{corollary}
+\begin{corollary}[Prose deduction outside the 15 Lean-verified endpoints]
 In the binary fractional digits of $\Omega$, a run of either
 digit starting after the first $n$ digits has length $o(n)$.
 For each fixed period length $d\ge1$, the maximum length of a
@@ -571,18 +573,24 @@ $1+\varepsilon$. The fixed-base exponents satisfy
 $\mu_b(\Omega)=1$ and $v_b(\Omega)=0$, with the definitions in the
 binary case applied using powers of $b$. For $S$-smooth denominators,
 \eqref{eq:denominator-ridout} gives the bound $q^{-1-\varepsilon}$.
-The corresponding exponents are $1$ and $0$ when $S$ contains a prime,
-so the smooth denominators are unbounded. These four fixed-base
-statements and four finite-$S$ statements add eight public endpoints.
+The $S$-smooth exponents are the suprema (Lean's $\operatorname{sSup}$)
+of $\nu>0$ and $v\ge0$ for which $|\Omega-p/q|<q^{-\nu}$ and
+$|q\Omega-p|<q^{-v}$, respectively, hold for some $p\in\Z$ and
+arbitrarily large $q$ with $\mathrm{primeFactors}(q)\subseteq S$.
+When $S$ contains a prime, such denominators are unbounded and the two
+exponents are $1$ and $0$, respectively. The four fixed-base statements
+and four finite-$S$ statements add eight public endpoints.
 
-The denominator row decomposition works with any integer base.
-For finite $S$, a sequence of counterexamples with unbounded $q$
-has a subsequence on which the normalized prime weights
-$v_\ell(q)\log\ell/\log q$ converge for every $\ell\in S$.
-The resulting lower bounds on the individual weights supply
-prime-power factors of the same cleared determinant. The parameter
-margin uses their total weight, and the analytic estimate uses
-the actual displacement exponent.
+The denominator row decomposition extends to every integer base
+$b\ge2$ (\nolinkurl{omega_partly_base}). For the finite-$S$ bound,
+\nolinkurl{FinitePrimes.covering} inflates $s_S(q)$ into a multiple
+$B^m$ with $B\le P^K$, where $P=\prod_{\ell\in S}\ell$ and $K$ is
+chosen to control the inflation. The fixed-base bounds apply uniformly
+over this bounded set of bases. Finally,
+\nolinkurl{denominatorRidout_of_finitePrime} rounds the cofactor exponent
+$\alpha=\log(q/s_S(q))/\log q\in[0,1]$ up on a finite grid with
+spacing less than $\varepsilon/2$, taking the maximum of the grid-point
+thresholds to obtain \eqref{eq:denominator-ridout}.
 
 \begin{theorem}[Milestone 4]
 For every finite prime set $S$ and every $\varepsilon>0$, there is
@@ -647,6 +655,7 @@ once $q$ is large, which yields a contradiction.
 
 \subsection{Separation of equal digit blocks}
 
+This prose deduction lies outside the 15 Lean-verified endpoints.
 Following Yu's argument \cite[\S5.2]{yuridout},
 take $S$ to be the primes dividing a fixed base $b\ge2$. If the fractional
 digit blocks of length $L$ that start after $i$ and $i+s$ digits agree
@@ -670,7 +679,10 @@ alone and concerns the lengths of equal blocks.
 \appendix
 \section{Constants for the numerical controls}
 
-The Python controls use rational upper bounds
+This appendix documents the external Python sanity script
+\nolinkurl{scripts/verify_dyadic_controls.py}, while the Lean kernel verifies the
+existential margins in \nolinkurl{LemniscateDyadic/Parameters.lean}.
+The script uses rational upper bounds
 $c_{\mathrm{lcm}}<6$, $C_0<256$ and $C_w<256$, and
 $\kappa>1/8$. Here are concrete choices for the latter two
 upper bounds. In this appendix $S(z)$ denotes the theta
@@ -726,6 +738,7 @@ cutoffs in Theorem~\ref{thm:main} and Corollary~\ref{cor:pure-dyadic}
 are non-effective.
 
 \begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}
 \bibitem{chud} G.~V. Chudnovsky, \emph{The irrationality exponent of
  the lemniscate period: A determinant proof with a Lean 4 formalization},
  \href{https://arxiv.org/abs/2610.26539v1}{arXiv:2610.26539v1} (2026).
