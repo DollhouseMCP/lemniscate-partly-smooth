@@ -1,6 +1,6 @@
 # Restricted-denominator approximation to the lemniscate period
 
-Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$ and let $s_S(n)=\prod_{\ell\in S}\ell^{v_\ell(n)}$ be the part of a positive integer $n$ supported on a finite set of primes $S$. All the lower bounds below hold above a denominator threshold that may depend on the chosen parameters. Denominators are counted as written.
+Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$ and let $s_S(n)=\prod_{\ell\in S}\ell^{v_\ell(n)}$ be the part of a positive integer $n$ supported on a finite set of primes $S$. The restricted-denominator bounds below use denominators as written and hold above a threshold that may depend on the parameters. The Milestone 6 LeVeque–Roth bound uses a relative-height threshold.
 
 ## Theorems formalized in Lean 4
 
@@ -12,8 +12,9 @@ Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$ and let $s_S(n)=\prod_{\ell\in S}\ell^{
 | 5A | Formalizes all paper corollaries, including digit runs, periodic words, Yu’s equal-block estimate, continued-fraction smooth-content decay, and mixed-radix runs. Extends denominator Ridout to rational affine images and two-sided and $S$-unit Ridout to nonzero rational multiples, including the half-period. | 19 | 34 |
 | 5C | Extends two-sided and fixed-base bounds to $1/\Omega$. Bounds the next partial quotient jointly with both smooth factors of convergents. Proves divergence of fixed $S$-unit linear forms and shows that the supremum of approximation exponents for written $S$-unit ratios is zero when $S$ contains a prime. Excludes lower and upper mechanical tails for both numbers in every base. | 15 | 49 |
 | 5B | Extends two-sided and $S$-unit Ridout to Gaussian rationals. Gives fixed Gaussian-base exponent $1$, simultaneous Lucas-pair non-approximation, and bounds for nonzero Gaussian-rational multiples. | 13 | 62 |
+| 6 | Gives the LeVeque–Roth lower bound for $\Omega$ over $\mathbb Q(\sqrt{2})$ with exponent $2+\varepsilon$ in relative height, or $4+2\varepsilon$ in absolute Weil height. | 3 | 65 |
 
-The Milestone 4 endpoints are [`omega_twosided_ridout_reduced`](LemniscateDyadic/TwoSided.lean) for coprime pairs, `omega_twosided_ridout_nonzero` for all nonzero numerators including unreduced fractions, and `omega_S_unit_ridout` for the pure $S$-unit bound. The [axiom audit](Axioms.lean) lists all 62 public endpoints.
+The Milestone 4 endpoints are [`omega_twosided_ridout_reduced`](LemniscateDyadic/TwoSided.lean) for coprime pairs, `omega_twosided_ridout_nonzero` for all nonzero numerators including unreduced fractions, and `omega_S_unit_ridout` for the pure $S$-unit bound. The [axiom audit](Axioms.lean) lists all 65 public endpoints.
 
 ## Mathematical sources
 
@@ -41,6 +42,28 @@ Writing $\beta^n=u_n+iv_n$, the Lucas-pair endpoints bound the simultaneous maxi
 
 The `splitPrimeCleared` smoke check uses a toy $3\times3$ cleared minor separate from the elliptic minor selection. Its determinant is $3(2+i)$, divisible by $2+i$ and indivisible by $2-i$. The associate-class control excludes $\{2+i,1-2i\}$ from a single prime set. Section 12 of the paper lists the 13 Gaussian endpoints. [Controls](Controls.lean) · [Paper](paper/dyadic-lemniscate.pdf)
 
+## Sharp LeVeque–Roth approximation over $\mathbb Q(\sqrt{2})$
+
+Section 13 sets $K_0=\mathbb Q(\sqrt{2})$ with embeddings $\iota_1(a+b\sqrt{2})=a+b\sqrt{2}$ and $\iota_2(a+b\sqrt{2})=a-b\sqrt{2}$. For coprime $x,y\in\mathbb Z[\sqrt{2}]$ with $y\ne0$, the relative height is
+
+$$
+H_{K_0}(x/y)=\max(|\iota_1(x)|,|\iota_1(y)|)\,\max(|\iota_2(x)|,|\iota_2(y)|).
+$$
+
+For arbitrary pairs, `relativeHeight x y` divides this coordinate product by $|N_{K_0/\mathbb Q}(\gcd_{\mathbb Z[\sqrt{2}]}(x,y))|$. The resulting height is $H_{K_0}(\alpha)=H(\alpha)^2$, the square of the absolute Weil height. For coprime pairs it equals the Mahler measure of the primitive relative characteristic polynomial $N(y)X^2-\operatorname{Tr}(x\bar y)X+N(x)\in\mathbb Z[X]$. On reduced rationals $a/q$ with $q>0$, $H_{K_0}(a/q)=\max(|a|,q)^2$. [`relativeHeight_eq_primitive_mahlerMeasure`](LemniscateDyadic/QuadraticMahler.lean)
+
+For each $\varepsilon>0$ there is a real cutoff $H_0$ above which $|\Omega-\alpha|>H_{K_0}(\alpha)^{-(2+\varepsilon)}=H(\alpha)^{-(4+2\varepsilon)}$. Rational inputs are included as elements of $K_0$. The three Lean endpoints formalize lower bounds only.
+
+- `omega_quadratic_coordinate_height` uses the raw coordinate product. It gives the relative-height bound on reduced pairs.
+- `omega_quadratic_leveque_roth` uses the relative height for $x/y$.
+- `omega_quadratic_leveque_roth_triple` uses the same relative height for $(a+b\sqrt{2})/q$ with $a,b\in\mathbb Z$ and positive integer $q$.
+
+The relative-height and triple endpoints require no input coprimality. `EuclideanDomain.gcd` cancels common ideal factors in $\mathbb Z[\sqrt{2}]$. For $1/(3-\sqrt{2})=(3+\sqrt{2})/7$, the factor $3+\sqrt{2}$ divides $7$ and has norm $7$. The two raw heights are $7$ and $49$, and the relative height is $7$ in both presentations. The endpoints allow zero numerators. The real cutoff has no separate $2\le H_0$ clause. [Quadratic lower bounds](LemniscateDyadic/Quadratic.lean)
+
+The proof clears one selected minor directly in $\mathbb Z[i,\sqrt{2}]$ (`GaussianSqrtTwo`). Its nonzero determinant satisfies $z\sigma(z)\in\mathbb Z[i]\setminus\{0\}$, giving $1\le|\iota_1(z)|\,|\iota_2(z)|$ under the extensions fixing $i$. The conjugate minor is bounded at the unshifted `basePoint + 0` (`unshifted_log_det_le`). The inequality $|y_i|\,|\sigma(y_i)|\max(1,|\sigma(x_i/y_i)|)\le\operatorname{coordinateHeight}(x_i,y_i)$ (`selected_log_det_lower`) absorbs the conjugate growth into relative height after gcd reduction, with zero extra factor-of-two loss.
+
+**[PROSE-ONLY] Sharpness.** Section 13 gives the elementary pigeonhole argument for infinitely many $p/q\in K_0\setminus\mathbb Q$ with $|\Omega-p/q|\ll H_{K_0}(p/q)^{-2}$. Schneider’s 1941 beta-value theorem applied to $\Omega=\tfrac12 B(1/4,1/2)$ gives $\Omega\notin K_0$, so the pigeonholed values $p-\Omega q$ are distinct. Chudnovsky’s rational exponent $\mu(\Omega)=2$ excludes an infinite rational subsequence. Lean’s `omega_irrational` only excludes $\mathbb Q$. Neither the beta-value theorem nor the ordinary exponent is a hypothesis of the three lower bounds. [Section 13](paper/dyadic-lemniscate.pdf#nameddest=section.13) · [Schneider (1941)](https://doi.org/10.1515/crll.1941.183.110)
+
 Build the [TeX source](paper/dyadic-lemniscate.tex) with `tectonic paper/dyadic-lemniscate.tex`.
 
 ## Verification
@@ -48,6 +71,8 @@ Build the [TeX source](paper/dyadic-lemniscate.tex) with `tectonic paper/dyadic-
 The formalization and review used Dollhouse multi-agent orchestration across multiple AI providers (OpenAI Codex, Anthropic Claude, and Google Antigravity). The review used Dollhouse expert ensembles, including the adversarial Paper-to-Lean alignment ensemble `lean4-paper-alignment-redteam` alongside `diophantine-transcendence-referee`, `diophantine-restricted-base-audit`, `lean4-formalization-auditor`, `lean4-statement-and-axiom-audit`, and `research-claims-fact-checker`.
 
 Mathematical verification of the formal theorems rests on the Lean 4 kernel and pinned, unmodified upstream dependencies. The Milestone 5C audit covered 64 declarations, including all 49 public endpoints, with exactly the standard axioms `[propext, Classical.choice, Quot.sound]` and zero `sorry`. Verification matched all 989 of 989 frozen Chudnovsky files to the pinned manifest. `lean4export` exported the endpoints and their dependencies for external kernel replay with Nanoda.
+
+The integrated Milestone 6 hosted run checked exactly the same axiom set for 87 audited declarations, including all 65 public endpoints. All 989 frozen Chudnovsky files matched. Hosted Nanoda checked 124,551 declarations with zero errors and exited with code 0. [Hosted run](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024)
 
 The combined M5B/M5C hosted build audits 77 declarations with exactly the standard axioms, and the hosted Nanoda replay verifies all 62 public endpoints. Nanoda checked 124,280 declarations with zero errors and exited with code 0.
 
@@ -74,8 +99,11 @@ The [local replay receipt](validation/milestone5c-gem2-gem3-lean4.txt) records 5
 | 5B (47 endpoints, pre-M5C merge) | `7e179ba4` | `de1c0e0` | [#48294814909](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48294814909) ([job 148271319853](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48294814909/job/148271319853)) | 5,855 | 62 / 47 | 124,218 / 0 | `d6be5a4c6276d3fff85590a11a352cb7965b9d548f9e6eaf618262e93209004b` |
 | 5C | `65124f73` | `36788bb` | [#48289997606](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606) ([job 148254643078](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606/job/148254643078)) | 5,846 | 64 / 49 | 123,906 / 0 | `a19d077435162937bfab40fd3ef38d7f7cf9218925d30b2c68b6748ac82e5f84` |
 | 5B + 5C (combined) | `089abf24` | `34e51b9` | [#48302111251](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48302111251) ([job 148296861912](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48302111251/job/148296861912)) | 5,859 | 77 / 62 | 124,280 / 0 | `cf22fa73c5ec837c2bd4aa35e40a0a686fd291f092566fb20755654a55b62ec7` |
+| 6 (integrated, 65 endpoints) | `f5382c1a` | `40a3d66` | [#48313571024](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024) ([job 148336858226](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024/job/148336858226)) | 5,906 | 87 / 65 | 124,551 / 0 | `e208a16987035d392bc1d6cfd1fa0d11304572b264bd4d7baa8dd0fe5f1b8cc9` |
 
 The Milestone 3 and 4 hosted checkouts were GitHub test merges. Each had zero file diff against its listed proof head. Milestone 5A ran on GitHub test merge `7c5004d` for PR head `881947a8`, whose proof and replay configuration matches `58f1e4c5`. Milestone 5C ran on test merge `36788bb`, merging PR head `7d68ce9e` into `62f19f9d`. The hosted job verified the exact standard axiom set for all 64 audited declarations and matched all 989 frozen Chudnovsky files. Nanoda exited with code 0. Milestone 5B ran for 32m9s on test merge `de1c0e0`, merging `7e179ba4` into `ca796f5c`. All 62 audited declarations had the exact standard axiom set, all 989 frozen files matched, and Nanoda exited with code 0. [Hosted receipt](validation/milestone5b-gaussian-lean4.txt)
+
+Milestone 6 completed successfully in 31m5s on test merge `40a3d66`, merging `f5382c1a` into `162ac3d1`. [Hosted receipt](validation/milestone6-quadratic-lean4.txt)
 
 ### Local replay
 
@@ -87,6 +115,9 @@ The Milestone 3 and 4 hosted checkouts were GitHub test merges. Each had zero fi
 | 5A | `0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e` | [Local receipt](validation/milestone5a-lean4.txt) |
 | 5B (47 endpoints, pre-M5C merge) | `5d22a3ef6140b31296ecec537aeaca172c9978bbbe8a3a0d6f6f7fe1b7f2b7fe` | [Local receipt](validation/milestone5b-gaussian-lean4.txt) |
 | 5C | `6bbf496d0d186f0cf584e97e284cc6ae9111be8e060c86eeaee087361acc5429` | [Local receipt](validation/milestone5c-gem2-gem3-lean4.txt) |
+| 6 (52 endpoints, pre-PR #5 integration) | `2a4a396560d784a333ee9634c0cb3a9ec97e55739688ea6e25680cd3df6ff0e7` | [Local receipt](validation/milestone6-quadratic-lean4.txt) |
+
+The Milestone 6 local replay at `01a27266` completed 5,893 Lake jobs and audited 74 declarations, including all 52 public endpoints. Local Nanoda checked 124,334 declarations with zero errors and exited with code 0.
 
 The local Milestone 2 Nanoda replay reported zero typechecker errors and one pretty-printer error. The hosted replay reported zero errors.
 

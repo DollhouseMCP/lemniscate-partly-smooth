@@ -1,7 +1,7 @@
-Lemniscate Milestone 6 quadratic Lean 4 validation (LOCAL)
+Lemniscate Milestone 6 quadratic Lean 4 validation (LOCAL and HOSTED)
 Recorded 2026-12-09
 
-Proof revision 01a272663b06a0e9fc80f102df84c4f3ac4a9b70
+Local proof revision (52 endpoints, pre-PR #5 integration) 01a272663b06a0e9fc80f102df84c4f3ac4a9b70
 Base 9ab6720d1e117e854d87b8b34bef745938d0eefc
 
 Toolchain
@@ -88,4 +88,21 @@ Final integration
 The branch incorporates PR #5 at main revision
 162ac3d. The integration preserved the quadratic proof sources byte for byte.
 The 52-endpoint local replay above covers the recorded proof revision.
-Hosted CI replays the endpoint set of the integrated pull request.
+The hosted receipt below covers the integrated pull request.
+
+Hosted GitHub Actions (HOSTED, 65 endpoints)
+Run #48313571024: https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024
+Job 148336858226: https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024/job/148336858226
+Result: success (31m5s).
+Test merge 40a3d667e71b748210b0e4ac930e9e77b8aee6d1
+merged f5382c1ab18af61b6b6e799a7b6bf827b8bd0191
+into 162ac3d1112feabf44fd51bd88a5aa21802bec8f.
+Build completed successfully (5906 jobs).
+Verified the exact axiom set [propext, Classical.choice, Quot.sound]
+for 87 audited declarations, including all 65 public endpoints.
+PASS: 989 of 989 frozen Chudnovsky files match SOURCE-MANIFEST.json.
+The exporter included all 65 integrated public endpoints.
+Exporter exit 0
+Hosted export SHA-256 e208a16987035d392bc1d6cfd1fa0d11304572b264bd4d7baa8dd0fe5f1b8cc9
+Nanoda checked 124551 declarations with no errors.
+Nanoda exit 0
