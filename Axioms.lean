@@ -65,6 +65,9 @@ import LemniscateDyadic
 #check LemniscateDyadic.omega_quadratic_coordinate_height
 #check LemniscateDyadic.omega_quadratic_leveque_roth
 #check LemniscateDyadic.omega_quadratic_leveque_roth_triple
+#check LemniscateDyadic.omega_siegel_landau_partly_base_explicit
+#check LemniscateDyadic.omega_siegel_landau_dyadic_benchmark
+#check LemniscateDyadic.omega_siegel_landau_twosided_finite_S_explicit
 
 #print axioms LemniscateDyadic.omega_partly_dyadic
 #print axioms LemniscateDyadic.omega_pure_dyadic
@@ -153,3 +156,7 @@ import LemniscateDyadic
 #print axioms LemniscateDyadic.Quadratic.integral_minor
 #print axioms LemniscateDyadic.Quadratic.unshifted_log_det_le
 #print axioms LemniscateDyadic.Quadratic.selected_log_det_lower
+
+#print axioms LemniscateDyadic.omega_siegel_landau_partly_base_explicit
+#print axioms LemniscateDyadic.omega_siegel_landau_dyadic_benchmark
+#print axioms LemniscateDyadic.omega_siegel_landau_twosided_finite_S_explicit

@@ -8,3 +8,4 @@ import LemniscateDyadic.Gaussian
 import LemniscateDyadic.Spec
 import LemniscateDyadic.Quadratic
 import LemniscateDyadic.QuadraticMahler
+import LemniscateDyadic.SiegelLandauProfiles

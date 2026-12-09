@@ -1004,3 +1004,66 @@ example : tripleHeight 3 0 2 = 9 := by
   norm_num
 
 end QuadraticControls
+
+section
+
+open SiegelLandau SeparatedWeightPA PAWeightGeometry LemniscateInterpolationMatrix
+
+example (b : ℕ) (hb : 2 ≤ b)
+    (δ ν : ℚ) (hδ : 0 ≤ δ) (hδ₁ : δ < 1) (hν : 1 + δ < ν) :
+    let ε := ν - 1 - δ
+    let hε : 0 < ε := by dsimp only [ε]; linarith
+    ¬ ∃ (p : Fin (tupleLength ε) → ℤ) (q c n : Fin (tupleLength ε) → ℕ),
+      Function.Injective (fun i => (p i : ℝ) / (q i : ℝ)) ∧
+      AboveThresholds (successiveThresholds (tupleLength ε) (separationParameter hε))
+        (rationalLogWeights q) ∧
+      (∀ i, 2 ≤ q i ∧ (minWeight ε : ℝ) ≤ Real.log (q i : ℝ)) ∧
+      (∀ i, 1 ≤ c i ∧ q i = c i * b ^ n i ∧ (c i : ℝ) ≤ (q i : ℝ) ^ (δ : ℝ)) ∧
+      (∀ i, |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p i : ℝ) / (q i : ℝ)| ≤
+        (q i : ℝ) ^ (-(ν : ℝ))) :=
+  omega_siegel_landau_partly_base_explicit b hb δ ν hδ hδ₁ hν
+
+example :
+    ¬ ∃ (p : Fin 14411518807585587200002 → ℤ) (n : Fin 14411518807585587200002 → ℕ),
+      Function.Injective (fun i => (p i : ℝ) / ((2 : ℕ) ^ n i : ℕ)) ∧
+      AboveThresholds
+        (successiveThresholds 14411518807585587200002
+          (separationPower 3323069989462289682263898752418367458508801344))
+        (rationalLogWeights (fun i => 2 ^ n i)) ∧
+      (∀ i, (2 : ℕ) ^ 3777893186295716170957848578 ≤ 2 ^ n i) ∧
+      (∀ i, |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t^4)) -
+        (p i : ℝ) / ((2 : ℕ)^n i : ℕ)| ≤ (((2 : ℕ)^n i : ℕ) : ℝ)^(-(2 : ℝ))) :=
+  omega_siegel_landau_dyadic_benchmark
+
+example (S : Finset ℕ) (ε : ℚ) (hε : 0 < ε) :
+    ¬ ∃ (p : Fin (profileTupleLength S ε) → ℤ) (q : Fin (profileTupleLength S ε) → ℕ),
+      Function.Injective (fun i => (p i : ℝ)/(q i : ℝ)) ∧
+      AboveThresholds (successiveThresholds (profileTupleLength S ε)
+        (separationParameter (profileStep_pos hε))) (rationalLogWeights q) ∧
+      (∀ i, 2 ≤ q i ∧ (profileMinWeight ε : ℝ) ≤ Real.log (q i : ℝ) ∧
+        p i ≠ 0 ∧ Nat.Coprime (p i).natAbs (q i)) ∧
+      (∀ i, |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t^4)) - (p i : ℝ)/(q i : ℝ)| ≤
+        ((∏ r ∈ S, r ^ (p i).natAbs.factorization r : ℕ) : ℝ) *
+          ((∏ r ∈ S, r ^ (q i).factorization r : ℕ) : ℝ) * (q i : ℝ)^(-(2+(ε : ℝ)))) :=
+  omega_siegel_landau_twosided_finite_S_explicit S ε hε
+
+
+example (n : ℕ) : separationPower n = 2 ^ n :=
+  separationPower_eq n
+
+example : tupleLength (1 : ℚ) = 14411518807585587200002 ∧
+    minWeight (1 : ℚ) = 1888946593147858085478924289 := by
+  decide +kernel
+
+example :
+    (2 * tupleLength (1 : ℚ) + 20) * (8 * tupleLength (1 : ℚ) + 40) =
+      3323069989462289682263898752418367458508801344 ∧
+    2 * minWeight (1 : ℚ) = 3777893186295716170957848578 := by
+  decide +kernel
+
+example :
+    4 * (1 / 128 : ℚ)^2 <
+      3 * ((127 / 128) * (1 - (1 / 128)^2) - 2017 / 2048) - (1 - 2017 / 2048) := by
+  norm_num
+
+end
