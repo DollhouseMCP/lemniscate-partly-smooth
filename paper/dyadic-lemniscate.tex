@@ -59,8 +59,10 @@ $|\Omega-\alpha|>H_{K_0}(\alpha)^{-(2+\varepsilon)}$ for every
 $\varepsilon>0$ and all sufficiently large relative heights
 $H_{K_0}(\alpha)=H(\alpha)^2$, equivalent to exponent $4+2\varepsilon$
 in absolute Weil height $H$. A separate prose argument establishes
-sharpness. Hosted Nanoda replay of the integrated Lean~4 development
-verifies all 65 public endpoints.
+sharpness. Over $\mathbb Q$ we give explicit Siegel--Landau separated-tuple
+bounds for partly smooth denominators, a dyadic benchmark, and two-sided
+finite-$S$ approximation. Hosted Nanoda replay verifies all 68 public
+endpoints of the Lean~4 development.
 \end{abstract}
 
 \section{Introduction}
@@ -117,12 +119,14 @@ kernel, which checks them against pinned, unmodified upstream
 dependencies, including Mathlib and Chudnovsky's formalization.
 The fetch script obtains the latter from \cite{chud} and verifies its
 pinned \nolinkurl{SOURCE-MANIFEST.json} under
-\nolinkurl{vendor/chudnovsky}. Verification matched 989 of 989 frozen
-source files. The integrated Milestone~6 hosted run checked exactly
-\texttt{[propext, Classical.choice, Quot.sound]} for 87 audited
-declarations, including all 65 public endpoints. Hosted Nanoda
-replayed all 65 endpoints, checked 124,551 declarations with zero errors,
-and exited with code~0. The Milestone~5C audit covered 64 declarations, including all
+\nolinkurl{vendor/chudnovsky}. Milestone~7 made zero edits to that
+directory. Hosted GitHub Actions Linux
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48369844979}{Run~\#48369844979}
+matched all 989 of 989 frozen source files and checked exactly
+\texttt{[propext, Classical.choice, Quot.sound]} for all 90 audited
+declarations in \nolinkurl{Axioms.lean}, including all 68 public endpoints.
+Hosted Nanoda replayed those endpoints, checked 124,945 declarations with
+zero errors, and exited with code~0. The Milestone~5C audit covered 64 declarations, including all
 49 public endpoints, with exactly the standard axioms
 \texttt{[propext, Classical.choice, Quot.sound]} and zero \texttt{sorry}.
 The combined Milestone~5B and~5C hosted build confirmed the same
@@ -163,6 +167,9 @@ axiom set and all 989 frozen files matched. Nanoda exited with code~0.
 The integrated Milestone~6 run succeeded in 31m5s on test merge
 \texttt{40a3d66}, merging \texttt{f5382c1a} into \texttt{162ac3d1}.
 All 989 frozen Chudnovsky files matched and Nanoda exited with code~0.
+The Milestone~7 Linux job ran on test merge \texttt{16acd261}, merging
+\texttt{292bf715} into \texttt{7a265980}. The test merge has the same file
+tree as the proof head.
 
 \begin{center}
 \small
@@ -178,6 +185,7 @@ Milestone & Proof head & Checkout & Lean jobs & Audited & Endpoints & Nanoda\\
 5C & \texttt{65124f73} & \texttt{36788bb} & 5,846 & 64 & 49 & 123,906\\
 5B + 5C & \texttt{089abf24} & \texttt{34e51b9} & 5,859 & 77 & 62 & 124,280\\
 6 & \texttt{f5382c1a} & \texttt{40a3d66} & 5,906 & 87 & 65 & 124,551\\
+7 & \texttt{292bf715} & \texttt{16acd261} & 5,916 & 90 & 68 & 124,945\\
 \hline
 \end{tabular}
 \end{center}
@@ -207,7 +215,10 @@ SHA-256 digests of the hosted exports are listed below.
 \texttt{cf22fa73c5ec837c2bd4aa35e40a0a686fd291f092566fb20755654a55b62ec7}\\
 \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024}{M6, run \#48313571024}
 (\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024/job/148336858226}{job 148336858226}, 65 endpoints)\\
-\texttt{e208a16987035d392bc1d6cfd1fa0d11304572b264bd4d7baa8dd0fe5f1b8cc9}
+\texttt{e208a16987035d392bc1d6cfd1fa0d11304572b264bd4d7baa8dd0fe5f1b8cc9}\\
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48369844979}{M7, run \#48369844979}
+(\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48369844979/job/148538758621}{job 148538758621}, 68 endpoints)\\
+\texttt{99e384863a2d4f8f5c7e79155079ec12b779eb7cccbc6440e5f737f4580279c5}
 \end{quote}
 
 \paragraph{Local replay.}
@@ -242,6 +253,8 @@ including split-prime denominators and simultaneous approximation
 to the two coordinates of powers of a Gaussian base.
 Section~\ref{sec:quadratic} gives the LeVeque--Roth lower bound over
 $\mathbb Q(\sqrt{2})$ and the prose sharpness argument.
+Section~\ref{sec:siegel-landau} gives the explicit Siegel--Landau
+separated-tuple bounds. Section~\ref{sec:controls} is the controls appendix.
 
 \section{The selected arithmetic minor}
 
@@ -1314,8 +1327,163 @@ Lean's \nolinkurl{omega_irrational} only excludes rational values
 of $\Omega$. The three formal lower-bound endpoints have neither
 Schneider's transcendence result nor $\mu(\Omega)=2$ as a hypothesis.
 
-\appendix
-\section{Constants for the numerical controls}
+\section{Explicit Siegel--Landau Separated-Tuple Bounds (Milestone 7)}
+\label{sec:siegel-landau}
+
+All three Milestone~7 results are Siegel--Landau-type separated
+$m$-tuple impossibility theorems. Each is a negated existential
+($\neg\exists$) for an ordered tuple of $m_0$ distinct rational values
+satisfying the approximation inequality at every entry and meeting the explicit
+thresholds $(m_0,D_0,W_0)$ or $(m_0,D_0,Q_0)$. For each written
+denominator $q_i$, use the natural logarithm and set
+$w_i=\lceil\log q_i\rceil$. With indices $i=0,\ldots,m_0-1$, the
+common separation condition at every index is
+\begin{equation}\label{eq:siegel-landau-separation}
+  w_i>\max\!\left(1,D_0\prod_{j<i} w_j\right),
+\end{equation}
+where the empty product is $1$. Here $W_0$ is a lower threshold on
+$\log q_i$, and $Q_0$ in the dyadic benchmark is a lower threshold
+on $q_i$. The theorems bound the length of separated sequences of
+exceptions. An upper height cutoff $Q_0(\varepsilon)$ for the
+largest single exception remains ineffective by the
+Roth--Ridout--Chudnovsky method.
+
+The auxiliary interpolation parameter $H$ remains cofinal and
+existential inside the proof. For each prescribed lower bound on
+$H$, \nolinkurl{cofinal_minors_at_thresholds} supplies a sufficiently
+large $H$ with a nonzero selected minor. All external tuple
+thresholds are explicit closed-form computable functions of the
+rational inputs, with the finite set $S$ an additional input in the
+two-sided case.
+
+\subsection{Partly smooth denominators in an integer base}
+
+For \nolinkurl{omega_siegel_landau_partly_base_explicit}, take an
+integer base $b\ge2$ and rationals $\delta,\nu\in\mathbb Q$ with
+$0\le\delta<1$ and $1+\delta<\nu$. Put $\varepsilon=\nu-1-\delta$.
+The parameters are
+\begin{align*}
+  \operatorname{step}(\varepsilon)
+    &=\min(\varepsilon,1)/128,\\
+  \operatorname{dimensionHalf}(\varepsilon)
+    &=\left\lceil 100000/\operatorname{step}(\varepsilon)^8\right\rceil_+ +1,\\
+  m_0(\varepsilon)=\operatorname{tupleLength}(\varepsilon)
+    &=2\operatorname{dimensionHalf}(\varepsilon),\\
+  W_0(\varepsilon)=\operatorname{minWeight}(\varepsilon)
+    &=\left\lceil
+      \frac{8\operatorname{tupleLength}(\varepsilon)+16}
+           {\operatorname{step}(\varepsilon)^2}
+      \right\rceil_+ +1,\\
+  D_0(\varepsilon)
+    &=2^{(2\operatorname{tupleLength}(\varepsilon)+20)
+         (8\operatorname{tupleLength}(\varepsilon)+40)}.
+\end{align*}
+Here $\lceil x\rceil_+$ denotes the ceiling in $\N$.
+Lean writes the last power of $2$ as
+$\operatorname{separationPower}(n)=2^n$ applied to the displayed exponent.
+
+There is no tuple of $m_0(\varepsilon)$ distinct rational values $p_i/q_i$
+with $p_i\in\Z$ and $q_i,c_i,n_i\in\N$ satisfying
+\eqref{eq:siegel-landau-separation} with $D_0=D_0(\varepsilon)$ and,
+for every $i$,
+\[
+  q_i\ge2,\qquad \log q_i\ge W_0(\varepsilon),\qquad
+  q_i=c_i b^{n_i},\qquad 1\le c_i\le q_i^\delta,\qquad
+  \left|\Omega-\frac{p_i}{q_i}\right|\le q_i^{-\nu}.
+\]
+
+\subsection{Dyadic benchmark at exponent two}
+
+The endpoint \nolinkurl{omega_siegel_landau_dyadic_benchmark}
+specializes the partly smooth theorem to $b=2$, $\delta=0$, and $\nu=2$,
+so $\varepsilon=1$. The exact constants are
+\begin{align*}
+  m_0 &= 14411518807585587200002,\\
+  W_0 &= 1888946593147858085478924289,\\
+  Q_0 &= 2^{3777893186295716170957848578},\\
+  D_0 &= 2^{3323069989462289682263898752418367458508801344}.
+\end{align*}
+There is no tuple of $m_0$ distinct dyadic rational values $p_i/2^{n_i}$
+with $p_i\in\Z$ and $n_i\in\N$ satisfying
+\eqref{eq:siegel-landau-separation} on $w_i=\lceil\log(2^{n_i})\rceil$
+and, for every $i$,
+\[
+  2^{3777893186295716170957848578}\le 2^{n_i},
+  \qquad
+  \left|\Omega-\frac{p_i}{2^{n_i}}\right|\le(2^{n_i})^{-2}.
+\]
+The benchmark uses the denominator threshold $Q_0=2^{2W_0}$,
+which implies $\log(2^{n_i})\ge W_0$ since $\log 2>1/2$.
+
+\paragraph{[PROSE-ONLY] Remark (Dyadic-band corollary / counting interpretation).}
+Select one distinct exception from each successive dyadic exponent band
+above the minimum denominator, with the bands spaced so that the selected
+log-weights satisfy \eqref{eq:siegel-landau-separation}. At most $m_0-1$
+bands can contribute to such a selection, so arbitrarily long
+super-exponentially separated towers of exceptions are impossible.
+The benchmark's $m_0\approx1.44\times10^{22}$ and
+$D_0\approx2^{3.32\times10^{45}}$ are unoptimized, proof-friendly explicit
+constants with no claim of sharpness.
+
+\subsection{Two-sided approximation for a finite set}
+
+For \nolinkurl{omega_siegel_landau_twosided_finite_S_explicit}, take a
+finite set $S\subset\N$ and a rational $\varepsilon\in\mathbb Q_{>0}$.
+The explicit valuation-profile parameters are
+\begin{align*}
+  \operatorname{profileStep}(\varepsilon)
+    &=\min(\varepsilon,1)/2,\\
+  \operatorname{binResolution}(S,\varepsilon)
+    &=\left\lceil\frac{8(|S|+1)}{\min(\varepsilon,1)}\right\rceil_+ +1,\\
+  \operatorname{binCount}(S,\varepsilon)
+    &=(2\operatorname{binResolution}(S,\varepsilon)+1)^{2|S|},\\
+  \operatorname{profileTupleLength}(S,\varepsilon)
+    &=\operatorname{binCount}(S,\varepsilon)\,
+      \operatorname{tupleLength}(\operatorname{profileStep}(\varepsilon)),\\
+  \operatorname{profileMinWeight}(\varepsilon)
+    &=\operatorname{minWeight}(\operatorname{profileStep}(\varepsilon))
+      +\left\lceil 6/\min(\varepsilon,1)\right\rceil_+ +4.
+\end{align*}
+Set $m_0=\operatorname{profileTupleLength}(S,\varepsilon)$,
+$W_0=\operatorname{profileMinWeight}(\varepsilon)$, and use the
+partly smooth separation factor $D_0(\operatorname{profileStep}(\varepsilon))$. For positive integers $a$, write
+$s_S(a)=\prod_{r\in S} r^{v_r(a)}$, where $v_r(a)$ is the exponent
+of $r$ in the prime factorization of $a$ and is zero for nonprime $r$.
+
+There is no tuple of $m_0$ distinct rational values $p_i/q_i$
+with $p_i\in\Z$ and $q_i\in\N$ satisfying
+\eqref{eq:siegel-landau-separation} and, for every $i$,
+\[
+  q_i\ge2,\qquad \log q_i\ge W_0,\qquad
+  p_i\ne0,\qquad \gcd(|p_i|,q_i)=1,\qquad
+  \left|\Omega-\frac{p_i}{q_i}\right|
+       \le s_S(|p_i|)\,s_S(q_i)\,q_i^{-(2+\varepsilon)}.
+\]
+The proof uses the bin count to extract an order-preserving subtuple
+with a common valuation-profile bin and the same separation condition.
+When $S=\emptyset$, the smooth factors are $1$ and
+$\operatorname{binCount}(\emptyset,\varepsilon)=1$, giving an explicit
+separated-tuple Roth bound at exponent $2+\varepsilon$.
+
+\subsection{Scope of the Lean formalization}
+
+\paragraph{Formalized.}
+Lean verifies the three separated-tuple endpoints over $\mathbb Q$,
+the closed-form dimension, separation, log-weight and profile formulas,
+and the analytic majorants $2\le\Omega\le4$,
+$\operatorname{growthBase}=10^{24}$, $\operatorname{fixedWeightCost}\le256$,
+and $\operatorname{quadraticCost}\le1000$ for the quadratic cost
+used in the proof. The statements use the integral defining $\Omega$.
+
+\paragraph{Not formalized in PR~\#8.}
+This list comprises effective single-exception height bounds
+$Q_0(\varepsilon)$, real-valued $\delta,\nu,\varepsilon$ as inputs to
+the explicit formulas, unreduced two-sided finite-$S$ tuples,
+explicit Siegel--Landau bounds over $\mathbb Q(\mathrm i)$ or
+$\mathbb Q(\sqrt{2})$, and optimized or minimal constants.
+
+\section{Controls Appendix}
+\label{sec:controls}
 
 This appendix documents the external Python sanity script
 \nolinkurl{scripts/verify_dyadic_controls.py}, while the Lean kernel verifies the
