@@ -1,0 +1,2 @@
+import LemniscateDyadic.Affine
+import LemniscateDyadic.Corollaries

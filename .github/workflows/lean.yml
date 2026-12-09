@@ -45,13 +45,7 @@ jobs:
           lake env lean -DwarningAsError=true Controls.lean
 
       - name: Guard the project proof sources
-        run: |
-          if grep -rnE '\b(sorry|admit|axiom|native_decide|implemented_by|unsafe)\b' \
-              LemniscateDyadic Axioms.lean Controls.lean; then
-            exit 1
-          fi
-          test -z "$(git log --format=%H -- vendor/)"
-          bash scripts/fetch_chudnovsky.sh
+        run: bash scripts/guard_proof_sources.sh
 
       - name: Replay all public endpoints with Nanoda
         env:

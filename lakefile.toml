@@ -15,4 +15,4 @@ path = "vendor/chudnovsky"
 
 [[lean_lib]]
 name = "LemniscateDyadic"
-globs = ["LemniscateDyadic.+"]
+globs = ["LemniscateDyadic", "LemniscateDyadic.+"]

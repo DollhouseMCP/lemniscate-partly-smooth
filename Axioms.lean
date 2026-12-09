@@ -1,4 +1,4 @@
-import LemniscateDyadic.TwoSided
+import LemniscateDyadic
 
 #check LemniscateDyadic.omega_partly_dyadic
 #check LemniscateDyadic.omega_pure_dyadic
@@ -15,6 +15,25 @@ import LemniscateDyadic.TwoSided
 #check LemniscateDyadic.omega_twosided_ridout_reduced
 #check LemniscateDyadic.omega_twosided_ridout_nonzero
 #check LemniscateDyadic.omega_S_unit_ridout
+#check LemniscateDyadic.omega_irrational
+#check LemniscateDyadic.omega_convergent_smooth_content
+#check LemniscateDyadic.omega_convergent_valuation
+#check LemniscateDyadic.omega_equal_block_separation
+#check LemniscateDyadic.omega_fixed_period_digit_bound
+#check LemniscateDyadic.omega_fixed_period_word_bound
+#check LemniscateDyadic.omega_base_digit_runs
+#check LemniscateDyadic.omega_dyadic_digit_runs
+#check LemniscateDyadic.omega_dyadic_fixed_period_digit_bound
+#check LemniscateDyadic.omega_dyadic_fixed_period_word_bound
+#check LemniscateDyadic.omega_unbounded_mixed_radix_runs
+#check LemniscateDyadic.omega_affine_partly_smooth_finite_S
+#check LemniscateDyadic.omega_affine_pure_smooth_finite_S
+#check LemniscateDyadic.omega_affine_partly_base
+#check LemniscateDyadic.omega_affine_pure_base
+#check LemniscateDyadic.omega_mul_rat_twosided_ridout_nonzero
+#check LemniscateDyadic.omega_mul_rat_twosided_ridout_reduced
+#check LemniscateDyadic.omega_mul_rat_S_unit_ridout
+#check LemniscateDyadic.omega_half_twosided_ridout
 
 #print axioms LemniscateDyadic.omega_partly_dyadic
 #print axioms LemniscateDyadic.omega_pure_dyadic
@@ -31,6 +50,25 @@ import LemniscateDyadic.TwoSided
 #print axioms LemniscateDyadic.omega_twosided_ridout_reduced
 #print axioms LemniscateDyadic.omega_twosided_ridout_nonzero
 #print axioms LemniscateDyadic.omega_S_unit_ridout
+#print axioms LemniscateDyadic.omega_irrational
+#print axioms LemniscateDyadic.omega_convergent_smooth_content
+#print axioms LemniscateDyadic.omega_convergent_valuation
+#print axioms LemniscateDyadic.omega_equal_block_separation
+#print axioms LemniscateDyadic.omega_fixed_period_digit_bound
+#print axioms LemniscateDyadic.omega_fixed_period_word_bound
+#print axioms LemniscateDyadic.omega_base_digit_runs
+#print axioms LemniscateDyadic.omega_dyadic_digit_runs
+#print axioms LemniscateDyadic.omega_dyadic_fixed_period_digit_bound
+#print axioms LemniscateDyadic.omega_dyadic_fixed_period_word_bound
+#print axioms LemniscateDyadic.omega_unbounded_mixed_radix_runs
+#print axioms LemniscateDyadic.omega_affine_partly_smooth_finite_S
+#print axioms LemniscateDyadic.omega_affine_pure_smooth_finite_S
+#print axioms LemniscateDyadic.omega_affine_partly_base
+#print axioms LemniscateDyadic.omega_affine_pure_base
+#print axioms LemniscateDyadic.omega_mul_rat_twosided_ridout_nonzero
+#print axioms LemniscateDyadic.omega_mul_rat_twosided_ridout_reduced
+#print axioms LemniscateDyadic.omega_mul_rat_S_unit_ridout
+#print axioms LemniscateDyadic.omega_half_twosided_ridout
 #print axioms LemniscateDyadic.explicit_bound_of_norm_transfer
 #print axioms LemniscateDyadic.eventual_analytic_bound
 #print axioms LemniscateDyadic.selected_minor_base_lower
