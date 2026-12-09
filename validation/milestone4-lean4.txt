@@ -1,0 +1,43 @@
+Lemniscate Milestone 4 Lean 4 local validation
+Recorded December 08, 2026
+
+Proof and replay configuration revision
+b483f08a4191eb2d5611b39b83d05c089e790645
+
+Toolchain
+leanprover/lean4:v4.34.1
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+
+Local build and controls
+All verification commands ran under taskpolicy -b.
+Build completed successfully (5826 jobs).
+Verified the dependency set of 30 declarations, including 15 endpoints.
+All 30 declarations have exactly [propext, Classical.choice, Quot.sound] as dependencies.
+Lean Controls exit 0
+The exact Puck smoke test checked determinant 450 and both prime extractions giving divisor 30.
+The cofinal EPA control checked simultaneous extraction of 2 and 5 on nonzero selected minors.
+The independent dyadic controls and proof source guard passed.
+PASS: 989 frozen files match SOURCE-MANIFEST.json.
+
+Independent kernel replay
+lean4export 076e8e57707e813375e8f9da8bf989799ace9680
+Nanoda 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+Exported endpoint LemniscateDyadic.omega_partly_dyadic
+Exported endpoint LemniscateDyadic.omega_pure_dyadic
+Exported endpoint LemniscateDyadic.omega_dyadic_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_dyadic_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_partly_base
+Exported endpoint LemniscateDyadic.omega_pure_base
+Exported endpoint LemniscateDyadic.omega_base_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_base_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_partly_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_pure_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_smooth_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_smooth_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_twosided_ridout_reduced
+Exported endpoint LemniscateDyadic.omega_twosided_ridout_nonzero
+Exported endpoint LemniscateDyadic.omega_S_unit_ridout
+Exporter exit 0
+Export SHA-256 09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907
+Checked 123485 declarations with no errors
+Nanoda exit 0

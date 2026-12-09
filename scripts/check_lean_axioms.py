@@ -10,8 +10,8 @@ audit_source = (root / "Axioms.lean").read_text()
 declared_endpoints = re.findall(r"^#check (LemniscateDyadic\.omega_\w+)$", audit_source, re.M)
 public_endpoints = {
     f"LemniscateDyadic.{name}"
-    for module in ("Final.lean", "FiniteSmooth.lean")
-    for name in re.findall(r"^theorem (omega_\w+)\b", (root / "LemniscateDyadic" / module).read_text(), re.M)
+    for module in (root / "LemniscateDyadic").glob("*.lean")
+    for name in re.findall(r"^theorem (omega_\w+)\b", module.read_text(), re.M)
 }
 declarations = re.findall(r"^#print axioms (\S+)$", audit_source, re.M)
 records = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", Path(sys.argv[1]).read_text())
@@ -21,7 +21,7 @@ allowed = {"propext", "Classical.choice", "Quot.sound"}
 if not declarations or len(set(declarations)) != len(declarations):
     raise SystemExit("Expected a nonempty list of distinct declarations.")
 if len(declared_endpoints) != len(public_endpoints) or set(declared_endpoints) != public_endpoints:
-    raise SystemExit("The endpoint list must include every public fixed-base, dyadic and finite-prime statement.")
+    raise SystemExit("The endpoint list must include every public omega statement.")
 if not public_endpoints.issubset(declarations):
     raise SystemExit("The axiom audit must include every public endpoint.")
 if len(records) != len(declarations) or set(declarations) != reported.keys():

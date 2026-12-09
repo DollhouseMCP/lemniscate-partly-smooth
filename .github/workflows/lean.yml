@@ -53,7 +53,7 @@ jobs:
           test -z "$(git log --format=%H -- vendor/)"
           bash scripts/fetch_chudnovsky.sh
 
-      - name: Replay all dyadic, fixed-base and finite-prime endpoints with Nanoda
+      - name: Replay all public endpoints with Nanoda
         env:
           LEAN_NUM_THREADS: 2
         run: |

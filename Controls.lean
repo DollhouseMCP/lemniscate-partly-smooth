@@ -1,5 +1,7 @@
 import LemniscateDyadic.Spec
-import LemniscateDyadic.FiniteSmooth
+import LemniscateDyadic.TwoSided
+import LemniscateDyadic.Selection
+import LemniscateDyadic.TwoSidedSmoke
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -367,3 +369,115 @@ example :
     linarith
   simpa only [neg_zero, zero_mul] using
     eventual_analytic_bound 0 le_rfl d p q (Real.log 2) (fun _ => le_rfl) hlog hw he
+
+example := twosided_smoke
+
+-- The EPA supplies actual nonzero selected minors with both extractions active.
+set_option maxHeartbeats 500000 in
+example :
+    ∃ d : ScalarData 3 fixedCost, ∃ (p : Fin d.B.m → ℤ) (q : Fin d.B.m → ℕ),
+      ∀ L : ℕ, ∃ H : ℕ, L ≤ H ∧ ∃ S : ℕ, ∃ selection : Row d q H → Column d q H,
+        (minor d p q S H selection).det ≠ 0 ∧
+          (10 : Gaussian) ∣
+            (clearedMinor (N := d.N) S (w0 := (d.B.w0 : ℝ)) (v0 := (d.B.v0 : ℝ))
+              (theta := (d.B.theta : ℝ)) (1 / (d.B.theta : ℝ)) (H : ℝ) p (q := q) selection).det := by
+  classical
+  obtain ⟨d, hd, hn⟩ := exists_scalarData_twoSided 3 fixedCost (by norm_num) fixedCost_nonneg
+  obtain ⟨T, hT⟩ := LemniscateUnconditionalMinors.cofinal_minors d.B d.N d.square
+  obtain ⟨p, q, hpq, hthreshold, _⟩ :=
+    exists_tuple_above_thresholds d.B.m T 0 (fun p q => p = 5 ∧ 2 ∣ q) (by
+      intro Q
+      exact ⟨5, 2 * (Q + 1), by omega, rfl, dvd_mul_right _ _⟩)
+  have hq (i : Fin d.B.m) := (hpq i).1
+  have hp (i : Fin d.B.m) : p i ≠ 0 := by rw [(hpq i).2.1]; norm_num
+  choose c hc using fun i => (hpq i).2.2
+  have hc' (i : Fin d.B.m) : q i = c i * 2 ^ (1 : ℕ) := by simpa [mul_comm] using hc i
+  have hp' (i : Fin d.B.m) : p i = (1 : ℤ) * 5 ^ (1 : ℕ) := by simp [(hpq i).2.1]
+  obtain ⟨L₀, hL₀⟩ := eventually_atTop.mp
+    ((eventually_cheap_label_card d q hq hd).and (eventually_cheap_numerator_label_card d q hq hn))
+  refine ⟨d, p, q, fun L => ?_⟩
+  obtain ⟨H, hH₀, hH, S, _, selection, _, hdet⟩ :=
+    hT p q hp hq hthreshold (1 / (d.B.theta : ℝ)) le_rfl (max L ⌈L₀⌉₊)
+  have hHR : 0 < (H : ℝ) := by exact_mod_cast hH
+  have hLH : L₀ ≤ (H : ℝ) :=
+    (Nat.le_ceil _).trans (by exact_mod_cast (le_max_right _ _).trans hH₀)
+  have hθ : 0 < (d.B.theta : ℝ) := by exact_mod_cast d.B.theta_pos
+  have hv : 0 < (d.B.v0 : ℝ) := by exact_mod_cast d.B.v0_pos
+  have hw0 : 0 < (d.B.w0 : ℝ) := by exact_mod_cast d.B.w0_pos
+  have hx : (d.B.theta : ℝ) < (d.P.A : ℝ) * (1 - d.P.eta) := by
+    have hg := d.P.gap_pos
+    rw [← d.theta_eq] at hg
+    have ht : (d.B.theta : ℝ) < 1 := by exact_mod_cast d.B.theta_lt_one
+    linarith
+  let w := MatrixArithmetic.logWeights q
+  have hw (i : Fin d.B.m) : 0 < w i := MatrixArithmetic.ceil_log_weight_pos (hq i)
+  have hM : 0 < (Fintype.card (Row d q H) : ℝ) := by
+    exact_mod_cast LemniscateAnalyticRowData.row_card_pos d q H hq hHR
+  have hone {J : Type} [Fintype J] (τ : J → Fin d.B.m → ℕ)
+      (hcap : (Fintype.card {t : J // weight w (τ t) ≤ (d.P.A : ℝ) * H} : ℝ) ≤
+        d.P.eta * rowCount d q H)
+      (g : Row d q H → J) (hg : Function.Injective g)
+      (hs : ∀ r i, r.2.1 i.succ ≤ τ (g r) i) :
+      1 ≤ ∑ r, exponent (fun _ => 1) (fun i => r.2.1 i.succ) (τ (g r)) := by
+    by_contra! h
+    have he (r : Row d q H) (i : Fin d.B.m) : τ (g r) i = r.2.1 i.succ := by
+      have h₁ := Finset.single_le_sum (f := fun r : Row d q H =>
+        exponent (fun _ => 1) (fun i => r.2.1 i.succ) (τ (g r)))
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ r)
+      have h₂ := Finset.single_le_sum (f := fun i : Fin d.B.m => τ (g r) i - r.2.1 i.succ)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+      simp only [exponent, one_mul] at h₁ h
+      have := hs r i
+      omega
+    have hsum := assignment_weight_lower g hg (fun t => weight w (τ t))
+      (fun _ => Finset.sum_nonneg fun i _ => mul_nonneg (hw i).le (Nat.cast_nonneg _))
+      (mul_nonneg d.P.A_pos.le hHR.le) hcap
+    simp only [weight, he] at hsum
+    have hsum' : (∑ r : Row d q H, ∑ i, w i * (r.2.1 i.succ : ℝ)) ≤
+        (Fintype.card (Row d q H) : ℝ) * ((H : ℝ) * (d.B.theta : ℝ)) := by
+      simpa only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm] using
+        (Finset.sum_le_sum (s := Finset.univ) (fun r (_ : r ∈ Finset.univ) =>
+          MatrixArithmetic.row_weighted_cost_le hv hθ hw (r : Row d q H)))
+    have hstrict := mul_lt_mul_of_pos_left hx (mul_pos hM hHR)
+    nlinarith only [hsum, hsum', hstrict]
+  have hq2 := cleared_minor_denominator_power (S := S) (F := 1 / (d.B.theta : ℝ))
+    (N := d.N) (w0 := (d.B.w0 : ℝ)) (v0 := (d.B.v0 : ℝ)) (theta := (d.B.theta : ℝ))
+    2 p q c (fun _ => 1) hq hc' hw0 selection 1
+    (hone (fun t : Label d.N (d.B.w0 : ℝ) w H => LemniscateDeterminant.additiveDegree t.2)
+      (hL₀ H hLH).1)
+  have hp5 := cleared_minor_numerator_power (S := S) (F := 1 / (d.B.theta : ℝ))
+    (N := d.N) (w0 := (d.B.w0 : ℝ)) (v0 := (d.B.v0 : ℝ)) (theta := (d.B.theta : ℝ))
+    5 p (fun _ => 1) q (fun _ => 1) hq hp' hw0 hv hθ selection 1
+    (hone (fun t : NumeratorLabel (d.B.v0 : ℝ) w H => t.2.val) (hL₀ H hLH).2)
+  refine ⟨H, (le_max_left _ _).trans hH₀, S, selection, hdet, ?_⟩
+  have hprod := rational_prime_power_product_dvd {2, 5} (fun _ => 1)
+    (clearedMinor (N := d.N) S (w0 := (d.B.w0 : ℝ)) (v0 := (d.B.v0 : ℝ))
+              (theta := (d.B.theta : ℝ)) (1 / (d.B.theta : ℝ)) (H : ℝ) p (q := q) selection).det
+    (by intro b hb; simp at hb; rcases hb with rfl | rfl <;> decide)
+    (by intro b hb; simp at hb; rcases hb with rfl | rfl; exact hq2; exact hp5)
+  have h10 : (∏ b ∈ ({2, 5} : Finset ℕ), (b : Gaussian) ^ (1 : ℕ)) = 10 := by
+    rw [Finset.prod_insert (by decide), Finset.prod_singleton, pow_one, pow_one, ← Nat.cast_mul]
+    rfl
+  rw [h10] at hprod
+  exact hprod
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 → Nat.Coprime p.natAbs q →
+      ((∏ b ∈ S, b ^ p.natAbs.factorization b : ℕ) : ℝ) *
+        ((∏ b ∈ S, b ^ q.factorization b : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  omega_twosided_ridout_reduced S ε hε
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
+      ((∏ b ∈ S, b ^ p.natAbs.factorization b : ℕ) : ℝ) *
+        ((∏ b ∈ S, b ^ q.factorization b : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  omega_twosided_ridout_nonzero S ε hε
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
+      p.natAbs.primeFactors ⊆ S → q.primeFactors ⊆ S →
+      (q : ℝ) ^ (-ε) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  omega_S_unit_ridout S ε hε

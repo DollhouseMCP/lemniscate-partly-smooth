@@ -1,4 +1,4 @@
-import LemniscateDyadic.FiniteSmooth
+import LemniscateDyadic.TwoSided
 
 #check LemniscateDyadic.omega_partly_dyadic
 #check LemniscateDyadic.omega_pure_dyadic
@@ -12,6 +12,9 @@ import LemniscateDyadic.FiniteSmooth
 #check LemniscateDyadic.omega_pure_smooth_finite_S
 #check LemniscateDyadic.omega_smooth_irrationality_exponent
 #check LemniscateDyadic.omega_smooth_approximation_exponent
+#check LemniscateDyadic.omega_twosided_ridout_reduced
+#check LemniscateDyadic.omega_twosided_ridout_nonzero
+#check LemniscateDyadic.omega_S_unit_ridout
 
 #print axioms LemniscateDyadic.omega_partly_dyadic
 #print axioms LemniscateDyadic.omega_pure_dyadic
@@ -25,6 +28,9 @@ import LemniscateDyadic.FiniteSmooth
 #print axioms LemniscateDyadic.omega_pure_smooth_finite_S
 #print axioms LemniscateDyadic.omega_smooth_irrationality_exponent
 #print axioms LemniscateDyadic.omega_smooth_approximation_exponent
+#print axioms LemniscateDyadic.omega_twosided_ridout_reduced
+#print axioms LemniscateDyadic.omega_twosided_ridout_nonzero
+#print axioms LemniscateDyadic.omega_S_unit_ridout
 #print axioms LemniscateDyadic.explicit_bound_of_norm_transfer
 #print axioms LemniscateDyadic.eventual_analytic_bound
 #print axioms LemniscateDyadic.selected_minor_base_lower
