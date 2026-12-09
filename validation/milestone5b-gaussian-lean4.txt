@@ -1,0 +1,33 @@
+Lemniscate Milestone 5B Gaussian-rational Ridout
+LOCAL validation recorded December 09, 2026
+
+Proof and replay configuration revision
+b1d9c8aac3cf37db80730f6a22da791fbf22c79b
+
+Toolchain
+Lean leanprover/lean4:v4.34.1
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+
+Local Lean verification
+Build completed successfully (5839 jobs).
+The top-level import, Axioms.lean and Controls.lean each passed with warningAsError.
+All 43 audited declarations, including 28 public endpoints and
+all 13 new endpoints, depend on exactly [propext, Classical.choice, Quot.sound].
+The split-prime control checked determinant 3 * (2 + i), its divisibility by
+2 + i, and its nondivisibility by 2 - i. The associate-class control excluded
+simultaneous representatives 2 + i and 1 - 2i.
+The CI proof-source scan and pinned snapshot check passed.
+PASS: 989 frozen files match SOURCE-MANIFEST.json.
+The existing real proof files match the pinned main revision.
+The Lake build, Lean verification and kernel replay ran under taskpolicy -b.
+
+LOCAL independent kernel replay
+lean4export 076e8e57707e813375e8f9da8bf989799ace9680
+Nanoda 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+Exported endpoints 28
+Exporter exit 0
+Export SHA-256 321785cdba9fc52126fd670def1b71c3c947c38e6f73913fdbaedf445ee7634a
+Checked 123863 declarations with no errors
+Nanoda exit 0
+
+Hosted CI publishes its own build and replay results.
