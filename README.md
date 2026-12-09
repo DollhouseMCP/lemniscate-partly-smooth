@@ -9,8 +9,9 @@ Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$ and let $s_S(n)=\prod_{\ell\in S}\ell^{
 | 2 | For $q=c2^n$ with $1\le c\le q^\delta$, $0\le\delta<1$, and $\nu>1+\delta$, the error $\lvert\Omega-p/q\rvert$ exceeds $q^{-\nu}$. The pure-dyadic bound gives $\mu_2(\Omega)=1$ and $v_2(\Omega)=0$. | 4 | 4 |
 | 3 | The partly smooth and pure-power bounds extend to every integer base $b\ge2$, with $0\le\delta\le1$ in the partly smooth bound. The finite-$S$ denominator bound is $\lvert\Omega-p/q\rvert>s_S(q)q^{-2-\varepsilon}$ for every $\varepsilon>0$ and all integers $p$. For $S$-smooth $q$ this gives exponent $1+\varepsilon$. The fixed-base exponents and, when $S$ contains a prime, the $S$-smooth exponents are $1$ and $0$. | 8 | 12 |
 | 4 | For every finite $S$, $\varepsilon>0$, and $p\ne0$, the two-sided bound is $\lvert\Omega-p/q\rvert>s_S(\lvert p\rvert)s_S(q)q^{-2-\varepsilon}$. If both $\lvert p\rvert$ and $q$ are $S$-smooth, the error exceeds $q^{-\varepsilon}$. | 3 | 15 |
+| 5A | Formalizes all paper corollaries, including digit runs, periodic words, Yu’s equal-block estimate, continued-fraction smooth-content decay, and mixed-radix runs. Extends denominator Ridout to rational affine images and two-sided and $S$-unit Ridout to nonzero rational multiples, including the half-period. | 19 | 34 |
 
-The Milestone 4 endpoints are [`omega_twosided_ridout_reduced`](LemniscateDyadic/TwoSided.lean) for coprime pairs, `omega_twosided_ridout_nonzero` for all nonzero numerators including unreduced fractions, and `omega_S_unit_ridout` for the pure $S$-unit bound. The Lean sources and [axiom audit](Axioms.lean) cover all 15 public endpoints.
+The Milestone 4 endpoints are [`omega_twosided_ridout_reduced`](LemniscateDyadic/TwoSided.lean) for coprime pairs, `omega_twosided_ridout_nonzero` for all nonzero numerators including unreduced fractions, and `omega_S_unit_ridout` for the pure $S$-unit bound. The [axiom audit](Axioms.lean) covers all 34 public endpoints.
 
 ## Mathematical sources
 
@@ -18,7 +19,9 @@ The proof uses G. V. Chudnovsky’s elliptic interpolation minor from *The irrat
 
 Yin-Kai Yu’s *Ridout's theorem for $\pi$* ([arXiv:2612.11441v1, §§2–4](https://arxiv.org/html/2612.11441v1#S2)) already uses two row decompositions of one cleared minor, numerator tags of the form `(Taylor order, additive degree)`, and a subsequence of normalized valuation profiles for $\pi$. Milestone 4 transfers these mechanisms to Chudnovsky’s actual elliptic interpolation minor for $\Omega$. It proves the elliptic cap on low-weight labels, the Bézout argument for combining prime-power divisibility and unscaling the minor, and the analytic collision bound for $U>1$, where $U$ is the total valuation weight.
 
-The [paper](paper/dyadic-lemniscate.pdf) is by Mick Darling, Dollhouse Research. It includes the dyadic proof and the Milestone 3 and 4 theorem statements and proof summaries. The bounds on binary digit runs and periodic word matches (Corollary 4) and the equal-block separation estimate (Section 8.2) are prose deductions outside the 15 Lean-verified endpoints. The equal-block argument follows [Yu, §5.2](https://arxiv.org/html/2612.11441v1#S5.SS2).
+The [paper](paper/dyadic-lemniscate.pdf) is by Mick Darling, Dollhouse Research. Lean verifies Corollary 4 for every base and its dyadic specialization and Section 8.2 uniformly in both block positions. The equal-block argument follows Yu, §5.2. [Corollary proofs](LemniscateDyadic/Corollaries.lean) · [Yu, §5.2](https://arxiv.org/html/2612.11441v1#S5.SS2)
+
+The corollaries also cover $\log s_S(q_k)/\log q_k\to0$ and $v_\ell(q_k)/\log q_k\to0$ for Mathlib’s simple continued-fraction convergents and sublogarithmic zero and maximal-digit runs for unbounded mixed radices with a subpower cofactor. The affine proofs give the finite-$S$, pure smooth, and fixed-base bounds for $u\Omega+v$ and the two-sided and $S$-unit bounds for $u\Omega$ for any nonzero rational $u$. The half-period theorem spells out the integral without the factor of two. [Affine and rational-multiple proofs](LemniscateDyadic/Affine.lean)
 
 Build the [TeX source](paper/dyadic-lemniscate.tex) with `tectonic paper/dyadic-lemniscate.tex`.
 
@@ -26,9 +29,13 @@ Build the [TeX source](paper/dyadic-lemniscate.tex) with `tectonic paper/dyadic-
 
 The formalization and review used Dollhouse multi-agent orchestration across multiple AI providers (OpenAI Codex, Anthropic Claude, and Google Antigravity). The review used Dollhouse expert ensembles, including the adversarial Paper-to-Lean alignment ensemble `lean4-paper-alignment-redteam` alongside `diophantine-transcendence-referee`, `diophantine-restricted-base-audit`, `lean4-formalization-auditor`, `lean4-statement-and-axiom-audit`, and `research-claims-fact-checker`.
 
-Mathematical verification of the formal theorems rests on the Lean 4 kernel and pinned, unmodified upstream dependencies. The final audit covered 30 declarations, including all 15 public endpoints, with exactly the standard axioms `[propext, Classical.choice, Quot.sound]` and zero `sorry`. Verification matched all 989 of 989 frozen Chudnovsky files to the pinned manifest. `lean4export` exported the endpoints and their dependencies for external kernel replay with Nanoda.
+Mathematical verification of the formal theorems rests on the Lean 4 kernel and pinned, unmodified upstream dependencies. The Milestone 5A audit covered 49 declarations, including all 34 public endpoints, with exactly the standard axioms `[propext, Classical.choice, Quot.sound]` and zero `sorry`. Verification matched all 989 of 989 frozen Chudnovsky files to the pinned manifest. `lean4export` exported the endpoints and their dependencies for external kernel replay with Nanoda.
 
-### Hosted GitHub Actions
+### Milestone 5A local verification
+
+Pinned Nanoda checked 123,842 declarations with zero errors. The local export SHA-256 is `0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e`. Hosted CI replay is pending on the pull request. [Local replay receipt](validation/milestone5a-lean4.txt)
+
+## Hosted GitHub Actions
 
 | Milestone | Proof head | Hosted checkout | Run | Lean jobs | Audited / endpoints | Nanoda declarations / errors | Export SHA-256 |
 | --- | --- | --- | --- | ---: | ---: | ---: | --- |

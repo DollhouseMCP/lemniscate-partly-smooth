@@ -39,8 +39,10 @@ $\varepsilon>0$ and all sufficiently large $q$.
 When both $|p|$ and $q$ are $S$-smooth, the error exceeds
 $q^{-\varepsilon}$. The two-sided proof transfers Yu's dual row
 decompositions and valuation profiles for $\pi$ to Chudnovsky's
-elliptic interpolation minor. Lean~4 verifies all 15 public endpoints,
-and Nanoda independently replays their exported proof dependencies.
+elliptic interpolation minor. We extend the bounds to rational affine
+images and derive digit-block, continued-fraction, and mixed-radix
+corollaries. Lean~4 verifies all 34 public endpoints, and Nanoda
+independently checks their exported proof dependencies.
 \end{abstract}
 
 \section{Introduction}
@@ -98,11 +100,17 @@ dependencies, including Mathlib and Chudnovsky's formalization.
 The fetch script obtains the latter from \cite{chud} and verifies its
 pinned \nolinkurl{SOURCE-MANIFEST.json} under
 \nolinkurl{vendor/chudnovsky}. Verification matched 989 of 989 frozen
-source files. The final audit covered 30 declarations, including all
-15 public endpoints, with exactly the standard axioms
+source files. The Milestone~5A audit covered 49 declarations, including all
+34 public endpoints, with exactly the standard axioms
 \texttt{[propext, Classical.choice, Quot.sound]} and zero \texttt{sorry}.
 For external kernel replay, \texttt{lean4export} exports the public
 endpoints with their dependencies and Nanoda checks the resulting export.
+
+\paragraph{Milestone 5A local replay.}
+Pinned Nanoda checked 123,842 declarations with zero errors.
+The local export SHA-256 is\\
+\nolinkurl{0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e}.\\
+The hosted pull-request replay is pending.
 
 \paragraph{Hosted GitHub Actions.}
 The table records each proof head and the commit checked out by the
@@ -147,9 +155,9 @@ M3\quad\texttt{0a6a610b0f180709e958d1e4e962687049add92c075c93e0ee2c79f6ecf821b4}
 M4\quad\texttt{09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907}
 \end{quote}
 
-The next sections give the dyadic argument and its binary digit
-consequences. Section~\ref{sec:extensions} states the extensions and
-summarizes their proofs.
+The next sections give the dyadic argument and its digit
+consequences. Sections~\ref{sec:extensions}--\ref{sec:affine} give the
+general-base, finite-prime, and affine results and the remaining corollaries.
 
 \section{The selected arithmetic minor}
 
@@ -527,30 +535,29 @@ and Theorem~\ref{thm:main} with $\delta=0$ gives
 $\mu_2(\Omega)\le1$.
 \end{proof}
 
-\begin{corollary}[Prose deduction outside the 15 Lean-verified endpoints]
-In the binary fractional digits of $\Omega$, a run of either
-digit starting after the first $n$ digits has length $o(n)$.
-For each fixed period length $d\ge1$, the maximum length of a
-match with the infinite repetition of a word of length $d$ at
-that position is $o(n)$, uniformly over those words.
+\begin{corollary}[Digit blocks, Lean verified]\label{cor:digit-blocks}
+Fix an integer base $b\ge2$, a period bound $K\ge1$, and $\varepsilon>0$.
+For all sufficiently large $n$, the fractional digits immediately after
+the first $n$ digits contain neither an all-zero nor an all-$(b-1)$ run
+of length $\lceil\varepsilon n\rceil$. At that position there is also
+no $k$-periodic block of this length and no match of this length to a
+repeated word of length $k$, uniformly for $1\le k\le K$.
+In particular these bounds hold in base $2$.
 \end{corollary}
 \begin{proof}
-Keep the integer part and the first $n$ digits, then repeat the
-given word forever. If its integer value is $w\in[0,2^d-1]$
-and $P$ is the integer represented by the integer part and
-prefix after scaling by $2^n$, the resulting rational is
-$((2^d-1)P+w)/((2^d-1)2^n)$. This formula covers the all-one
-word, whose tail carries into the prefix. A match of length
-$R$ puts the rational and $\Omega$ in the same closed binary
-interval of length $2^{-(n+R)}$. Fix $0<s<1$ and use
-Theorem~\ref{thm:main} with $\delta=s$ and $\nu=1+2s$.
-For all large $n$, $2^d-1\le((2^d-1)2^n)^s$, and the two
-error bounds give
-$R<2sn+(1+2s)\log_2(2^d-1)$.
-Thus the limsup of $R/n$ is at most $2s$, for every $s>0$
-sufficiently small. The bound is uniform in the word.
-Taking $d=1$ covers both digits.
+Use the equal-block estimate of Section~\ref{sec:equal-blocks} with
+parameter $\eta=\varepsilon/2$. If a block of length $R$ after $n$
+digits has period $k$ and $R\ge k$, the blocks of length $R-k$ after
+$n$ and $n+k$ digits agree. Hence $R<2k+\eta(n+k)$.
+The same inequality holds when $R<k$. For $k\le K$ and all
+sufficiently large $n$ the right side is at most $\varepsilon n$.
+A match to a repeated word implies $k$-periodicity. The two constant
+words of period one cover the asserted extreme-digit runs.
 \end{proof}
+The base-$b$ endpoints are \nolinkurl{omega_base_digit_runs},
+\nolinkurl{omega_fixed_period_digit_bound}, and
+\nolinkurl{omega_fixed_period_word_bound}. The corresponding base-$2$
+endpoints have the prefix \nolinkurl{omega_dyadic_}.
 
 \section{Arbitrary bases and finite prime sets}\label{sec:extensions}
 
@@ -653,10 +660,11 @@ $\varepsilon/2$ and $s_S(|p|)s_S(q)=|p|q$. An approximation with error
 at most $q^{-\varepsilon}$ has $|p|/q$ bounded below by $\Omega/2$
 once $q$ is large, which yields a contradiction.
 
-\subsection{Separation of equal digit blocks}
+\subsection{Separation of equal digit blocks}\label{sec:equal-blocks}
 
-This prose deduction lies outside the 15 Lean-verified endpoints.
-Following Yu's argument \cite[\S5.2]{yuridout},
+Lean verifies this estimate as \nolinkurl{omega_equal_block_separation}.
+The first fractional digit has index $0$, so a block starting at index $i$
+begins after $i$ fractional digits. Following Yu's argument \cite[\S5.2]{yuridout},
 take $S$ to be the primes dividing a fixed base $b\ge2$. If the fractional
 digit blocks of length $L$ that start after $i$ and $i+s$ digits agree
 ($i\ge0$, $s\ge1$), put
@@ -675,6 +683,113 @@ and all sufficiently large $i+s$,
 It follows that $L<s+\varepsilon(i+s)$, uniformly in $i$ and $s$.
 This separation estimate follows from the Milestone~3 denominator bound
 alone and concerns the lengths of equal blocks.
+
+\section{Continued fractions and mixed radices}
+
+\begin{corollary}[Continued-fraction denominators, Lean verified]
+Let $p_k/q_k$ be the simple continued-fraction convergents of $\Omega$,
+with $q_k>0$. For every finite prime set $S$ and each prime $\ell$,
+\[
+ \frac{\log s_S(q_k)}{\log q_k}\longrightarrow0,
+ \qquad
+ \frac{v_\ell(q_k)}{\log q_k}\longrightarrow0.
+\]
+\end{corollary}
+\begin{proof}
+The denominator bound rules out rationality by taking arbitrarily
+large written denominators for any proposed rational value. Lean's
+\nolinkurl{Real.convergent} therefore gives nonterminating
+convergents with $q_k\to\infty$ and error at most $q_k^{-2}$.
+Combining with \eqref{eq:denominator-ridout} yields
+$s_S(q_k)<q_k^\varepsilon$ eventually for each $\varepsilon>0$.
+The first limit follows by taking logarithms. For $S=\{\ell\}$ divide
+by $\log\ell>0$ to obtain the second.
+\end{proof}
+The endpoints are \nolinkurl{omega_irrational},
+\nolinkurl{omega_convergent_smooth_content}, and
+\nolinkurl{omega_convergent_valuation}.
+
+\begin{corollary}[Mixed-radix runs, Lean verified]
+Let $b_j\ge2$ be integer radices, put $Q_n=\prod_{j<n}b_j$, and
+write $c_S(q)=q/s_S(q)$. Suppose
+$\log c_S(Q_n)/\log Q_n\to0$ for a finite prime set $S$.
+For every $\varepsilon>0$ and all sufficiently large $n$, any run
+of $L$ zero digits or of $L$ maximal digits after the first $n$
+digits satisfies
+$\log(Q_{n+L}/Q_n)<\varepsilon\log Q_n$.
+\end{corollary}
+\begin{proof}
+The digit of index $j$ is
+$\lfloor Q_{j+1}\Omega\rfloor-b_j\lfloor Q_j\Omega\rfloor$.
+The floor recurrence gives a rational with denominator $Q_n$ and
+error at most $1/Q_{n+L}$. Its numerator is
+$\lfloor Q_n\Omega\rfloor$ for the zero run and
+$\lfloor Q_n\Omega\rfloor+1$ for the maximal run.
+The hypothesis ensures $c_S(Q_n)\le Q_n^{\varepsilon/2}$
+eventually. Applying \eqref{eq:denominator-ridout} with
+$\varepsilon/2$ gives error strictly greater than
+$Q_n^{-(1+\varepsilon)}$. The two estimates yield the claimed
+logarithmic bound.
+\end{proof}
+The endpoint is \nolinkurl{omega_unbounded_mixed_radix_runs}.
+The continued-fraction and digit proofs adapt infrastructure from
+the companion \href{https://github.com/DollhouseMCP/arctan-partly-smooth/blob/ca538a557bfa01eb90db45198b063d0bf85ff34f/ArctanPartlySmooth/Corollaries.lean}{arctangent formalization}.
+
+\section{Rational affine images and multiples}\label{sec:affine}
+
+\begin{theorem}[Milestone 5A, Lean verified]
+Let $u,v$ be rational with $u\ne0$. For every finite prime set $S$,
+each $\varepsilon>0$, all sufficiently large written denominators
+$q$, and every $p\in\Z$,
+\[
+ |u\Omega+v-p/q|>s_S(q)q^{-2-\varepsilon}.
+\]
+This gives $|u\Omega+v-p/q|>q^{-1-\varepsilon}$ for $S$-smooth
+$q$. For $q=cb^n$ with integer $b\ge2$, $1\le c\le q^\delta$,
+$0\le\delta\le1$, and $\nu>1+\delta$, it gives the eventual bound
+$|u\Omega+v-p/q|>q^{-\nu}$, including the pure-base specialization.
+\end{theorem}
+\begin{proof}
+Choose integers $A,B,D$ with $u=A/D$, $v=B/D$, $A\ne0$, and $D>0$.
+Put $M=|A|$, $q'=Mq$, and $p'=\operatorname{sgn}(A)(Dp-Bq)$.
+The error is $(M/D)|\Omega-p'/q'|$. The written denominator
+$q'$ retains every prime power of $q$. Apply
+\eqref{eq:denominator-ridout} with $\varepsilon/2$ and absorb the
+fixed factors of $M$ and $D$ above a new threshold. In the
+fixed-base case choose $S$ to contain the primes dividing $b$.
+Then $s_S(q)\ge b^n=q/c\ge q^{1-\delta}$, so choose
+$\varepsilon=\nu-1-\delta$.
+\end{proof}
+The endpoints are \nolinkurl{omega_affine_partly_smooth_finite_S},
+\nolinkurl{omega_affine_pure_smooth_finite_S},
+\nolinkurl{omega_affine_partly_base}, and
+\nolinkurl{omega_affine_pure_base}.
+
+\begin{theorem}[Two-sided bounds for rational multiples, Lean verified]
+Let $u$ be nonzero rational, $S$ a finite prime set, and
+$\varepsilon>0$. For all sufficiently large written denominators
+$q$ and every nonzero $p\in\Z$,
+\[
+ |u\Omega-p/q|>s_S(|p|)s_S(q)q^{-2-\varepsilon}.
+\]
+This holds in particular for reduced fractions and for
+$u=1/2$, where $u\Omega=\int_0^1(1-t^4)^{-1/2}\,dt$.
+If both $|p|$ and $q$ are $S$-smooth, then
+$|u\Omega-p/q|>q^{-\varepsilon}$.
+\end{theorem}
+\begin{proof}
+Write $u=a/d$ with $d>0$ and use
+$q'=|a|q$ and $p'=\operatorname{sgn}(a)dp$. Now
+$|u\Omega-p/q|=(|a|/d)|\Omega-p'/q'|$.
+Enlarge $S$ by the prime factors of $|a|$ and $d$, preserving
+the original smooth parts as lower bounds and preserving smoothness
+in the pure case. Apply the two-sided or $S$-unit bound with
+$\varepsilon/2$ and absorb the fixed scaling factors as above.
+\end{proof}
+The endpoints are \nolinkurl{omega_mul_rat_twosided_ridout_nonzero},
+\nolinkurl{omega_mul_rat_twosided_ridout_reduced},
+\nolinkurl{omega_mul_rat_S_unit_ridout}, and
+\nolinkurl{omega_half_twosided_ridout}.
 
 \appendix
 \section{Constants for the numerical controls}
