@@ -1,0 +1,108 @@
+Lemniscate Milestone 6 quadratic Lean 4 validation (LOCAL and HOSTED)
+Recorded 2026-12-09
+
+Local proof revision (52 endpoints, pre-PR #5 integration) 01a272663b06a0e9fc80f102df84c4f3ac4a9b70
+Base 9ab6720d1e117e854d87b8b34bef745938d0eefc
+
+Toolchain
+leanprover/lean4:v4.34.1
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Chudnovsky arXiv:2610.26539v1 source SHA-256
+afdeb9e8aafa4476fac151a1efd1fd2472aa87b16ee33b837bc5462b369d1fce
+SOURCE-MANIFEST.json SHA-256
+de28851d30741dd56cc1bcc39ff3b442d6d5fc06738ee5baa4267553d3816f03
+
+Local build and controls
+All Lean builds, compiles and external kernel replay ran under taskpolicy -b.
+Build completed successfully (5893 jobs).
+Lake reported 105 warnings from the frozen dependencies and zero project warnings.
+Verified the dependency set of 74 declarations, including 52 endpoints.
+Each audited declaration depends on exactly [propext, Classical.choice, Quot.sound].
+Axioms.lean and Controls.lean passed with warningAsError=true.
+Controls checked two irrational quadratic inputs, their exact heights, the
+conjugate and Gaussian relative norm, and the squared rational height.
+The project proof-source guard passed.
+PASS: 989 frozen files match SOURCE-MANIFEST.json.
+
+Independent kernel replay (LOCAL)
+lean4export 076e8e57707e813375e8f9da8bf989799ace9680
+Nanoda 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+Exported endpoint LemniscateDyadic.omega_partly_dyadic
+Exported endpoint LemniscateDyadic.omega_pure_dyadic
+Exported endpoint LemniscateDyadic.omega_dyadic_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_dyadic_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_partly_base
+Exported endpoint LemniscateDyadic.omega_pure_base
+Exported endpoint LemniscateDyadic.omega_base_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_base_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_partly_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_pure_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_smooth_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_smooth_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_twosided_ridout_reduced
+Exported endpoint LemniscateDyadic.omega_twosided_ridout_nonzero
+Exported endpoint LemniscateDyadic.omega_S_unit_ridout
+Exported endpoint LemniscateDyadic.omega_irrational
+Exported endpoint LemniscateDyadic.omega_convergent_smooth_content
+Exported endpoint LemniscateDyadic.omega_convergent_valuation
+Exported endpoint LemniscateDyadic.omega_equal_block_separation
+Exported endpoint LemniscateDyadic.omega_fixed_period_digit_bound
+Exported endpoint LemniscateDyadic.omega_fixed_period_word_bound
+Exported endpoint LemniscateDyadic.omega_base_digit_runs
+Exported endpoint LemniscateDyadic.omega_dyadic_digit_runs
+Exported endpoint LemniscateDyadic.omega_dyadic_fixed_period_digit_bound
+Exported endpoint LemniscateDyadic.omega_dyadic_fixed_period_word_bound
+Exported endpoint LemniscateDyadic.omega_unbounded_mixed_radix_runs
+Exported endpoint LemniscateDyadic.omega_affine_partly_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_affine_pure_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_affine_partly_base
+Exported endpoint LemniscateDyadic.omega_affine_pure_base
+Exported endpoint LemniscateDyadic.omega_mul_rat_twosided_ridout_nonzero
+Exported endpoint LemniscateDyadic.omega_mul_rat_twosided_ridout_reduced
+Exported endpoint LemniscateDyadic.omega_mul_rat_S_unit_ridout
+Exported endpoint LemniscateDyadic.omega_half_twosided_ridout
+Exported endpoint LemniscateDyadic.omega_inv_twosided_ridout_nonzero
+Exported endpoint LemniscateDyadic.omega_inv_twosided_ridout_reduced
+Exported endpoint LemniscateDyadic.omega_inv_S_unit_ridout
+Exported endpoint LemniscateDyadic.omega_inv_partly_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_inv_partly_base
+Exported endpoint LemniscateDyadic.omega_inv_base_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_inv_equal_block_separation
+Exported endpoint LemniscateDyadic.omega_convergent_coupled_smooth_decay
+Exported endpoint LemniscateDyadic.omega_convergent_numerator_smooth_content
+Exported endpoint LemniscateDyadic.omega_convergent_numerator_valuation
+Exported endpoint LemniscateDyadic.omega_S_unit_linear_form_diverges
+Exported endpoint LemniscateDyadic.omega_S_unit_approximation_exponent_zero
+Exported endpoint LemniscateDyadic.not_eventually_sturmian_of_equal_block_separation
+Exported endpoint LemniscateDyadic.omega_not_eventually_sturmian
+Exported endpoint LemniscateDyadic.omega_inv_not_eventually_sturmian
+Exported endpoint LemniscateDyadic.omega_quadratic_coordinate_height
+Exported endpoint LemniscateDyadic.omega_quadratic_leveque_roth
+Exported endpoint LemniscateDyadic.omega_quadratic_leveque_roth_triple
+Exporter exit 0
+Export SHA-256 2a4a396560d784a333ee9634c0cb3a9ec97e55739688ea6e25680cd3df6ff0e7
+Checked 124334 declarations with no errors
+Nanoda exit 0
+
+Final integration
+The branch incorporates PR #5 at main revision
+162ac3d. The integration preserved the quadratic proof sources byte for byte.
+The 52-endpoint local replay above covers the recorded proof revision.
+The hosted receipt below covers the integrated pull request.
+
+Hosted GitHub Actions (HOSTED, 65 endpoints)
+Run #48313571024: https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024
+Job 148336858226: https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024/job/148336858226
+Result: success (31m5s).
+Test merge 40a3d667e71b748210b0e4ac930e9e77b8aee6d1
+merged f5382c1ab18af61b6b6e799a7b6bf827b8bd0191
+into 162ac3d1112feabf44fd51bd88a5aa21802bec8f.
+Build completed successfully (5906 jobs).
+Verified the exact axiom set [propext, Classical.choice, Quot.sound]
+for 87 audited declarations, including all 65 public endpoints.
+PASS: 989 of 989 frozen Chudnovsky files match SOURCE-MANIFEST.json.
+The exporter included all 65 integrated public endpoints.
+Exporter exit 0
+Hosted export SHA-256 e208a16987035d392bc1d6cfd1fa0d11304572b264bd4d7baa8dd0fe5f1b8cc9
+Nanoda checked 124551 declarations with no errors.
+Nanoda exit 0

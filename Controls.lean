@@ -926,3 +926,81 @@ example (r s : GaussianInt) (hr : r ≠ 0) (hs : s ≠ 0)
           ((2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) : ℝ) : ℂ) -
         (p : ℂ) / (base : ℂ) ^ n‖ < ‖(base : ℂ)‖ ^ (-(n : ℝ) * ν)} = (1 : ℝ) :=
   omega_gaussian_multiple_base_exponent r s hr hs base hb
+
+section QuadraticControls
+
+open LemniscateDyadic.Quadratic
+
+example : Irrational (quotientValue (⟨1, 1⟩ : IntSqrtTwo) 1) := by
+  simpa [quotientValue] using (irrational_intCast_add_iff (m := 1)).2 irrational_sqrt_two
+
+example : conjugateValue (⟨1, 1⟩ : IntSqrtTwo) 1 = 1 - Real.sqrt 2 ∧
+    conjugateValue (⟨1, 1⟩ : IntSqrtTwo) 1 ≠ 0 := by
+  have hs : 1 < Real.sqrt 2 := by
+    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
+  constructor
+  · norm_num [conjugateValue]
+  · rw [show conjugateValue (⟨1, 1⟩ : IntSqrtTwo) 1 = 1 - Real.sqrt 2 by
+      norm_num [conjugateValue]]
+    linarith
+
+example : tripleHeight 1 1 1 = 1 + Real.sqrt 2 := by
+  change relativeHeight (⟨1, 1⟩ : IntSqrtTwo) 1 = _
+  rw [relativeHeight_of_coprime (isCoprime_one_right)]
+  have hs : Real.sqrt 2 ≤ 2 := by
+    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
+  have h₁ : 1 ≤ |1 + Real.sqrt 2| := by
+    rw [abs_of_nonneg (by positivity)]
+    linarith [Real.sqrt_nonneg 2]
+  have h₂ : |1 - Real.sqrt 2| ≤ 1 := by
+    rw [abs_le]
+    constructor <;> linarith [Real.sqrt_nonneg 2]
+  norm_num [coordinateHeight, max_eq_left h₁, max_eq_right h₂,
+    abs_of_nonneg (by positivity : 0 ≤ 1 + Real.sqrt 2)]
+
+example :
+    Irrational (quotientValue (⟨3, 1⟩ : IntSqrtTwo) ⟨1, 1⟩) ∧
+    relativeHeight (⟨3, 1⟩ : IntSqrtTwo) ⟨1, 1⟩ = 7 := by
+  let s := Real.sqrt 2
+  have hsq : s ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hs : 1 < s := by nlinarith [Real.sqrt_nonneg 2]
+  have hs' : s < 2 := by nlinarith [Real.sqrt_nonneg 2]
+  constructor
+  · have he : quotientValue (⟨3, 1⟩ : IntSqrtTwo) ⟨1, 1⟩ = (-1 : ℤ) + (2 : ℤ) * s := by
+      simp only [quotientValue, realEmbedding_apply]
+      push_cast
+      change (3 + 1 * s) / (1 + 1 * s) = -1 + 2 * s
+      field_simp
+      nlinarith
+    rw [he]
+    exact (irrational_intCast_add_iff (m := -1)).2
+      ((irrational_intCast_mul_iff (m := 2)).2 ⟨by norm_num, irrational_sqrt_two⟩)
+  · have hc : IsCoprime (⟨3, 1⟩ : IntSqrtTwo) ⟨1, 1⟩ := by
+      refine ⟨0, ⟨-1, 1⟩, ?_⟩
+      decide
+    rw [relativeHeight_of_coprime hc]
+    norm_num only [coordinateHeight, realEmbedding_apply, realConjugate_apply,
+      Int.cast_ofNat, Int.cast_one, one_mul]
+    change max |(3 : ℝ) + s| |1 + s| * max |3 - s| |1 - s| = 7
+    rw [abs_of_pos (by linarith : 0 < 3 + s), abs_of_pos (by linarith : 0 < 1 + s),
+      abs_of_pos (by linarith : 0 < 3 - s), abs_of_neg (by linarith : 1 - s < 0),
+      max_eq_left (by linarith), max_eq_left (by linarith)]
+    nlinarith
+
+example :
+    let z : GaussianSqrtTwo := ⟨⟨1, 1⟩, 1⟩
+    complexConjugate z ≠ 0 ∧ 1 ≤ ‖complexEmbedding z‖ * ‖complexConjugate z‖ := by
+  let z : GaussianSqrtTwo := ⟨⟨1, 1⟩, 1⟩
+  have hz : z ≠ 0 := by
+    intro h
+    have he := congrArg (fun w : GaussianSqrtTwo => w.im.re) h
+    norm_num [z] at he
+  exact ⟨fun h => hz (complexConjugate_injective (h.trans (map_zero complexConjugate).symm)),
+    one_le_norm_mul_conjugate hz⟩
+
+example : tripleHeight 3 0 2 = 9 := by
+  have hc : IsCoprime (3 : ℤ) 2 := ⟨-1, 2, by norm_num⟩
+  rw [tripleHeight_rational 3 2 hc]
+  norm_num
+
+end QuadraticControls

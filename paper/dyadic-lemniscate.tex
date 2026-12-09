@@ -53,8 +53,14 @@ Gaussian smooth parts and fixed-base exponent $1$ in complex modulus.
 For the split base $2+\mathrm i$, the error exceeds
 $5^{-(1+\varepsilon)n/2}$ for all Gaussian numerators and all sufficiently
 large $n$. This yields a simultaneous lower bound for the errors in
-the two coordinates of $\Omega(2+\mathrm i)^n$. Hosted Nanoda replay
-of the combined Lean~4 development verifies all 62 public endpoints.
+the two coordinates of $\Omega(2+\mathrm i)^n$. Over
+$K_0=\mathbb Q(\sqrt{2})$ we prove the LeVeque--Roth lower bound
+$|\Omega-\alpha|>H_{K_0}(\alpha)^{-(2+\varepsilon)}$ for every
+$\varepsilon>0$ and all sufficiently large relative heights
+$H_{K_0}(\alpha)=H(\alpha)^2$, equivalent to exponent $4+2\varepsilon$
+in absolute Weil height $H$. A separate prose argument establishes
+sharpness. Hosted Nanoda replay of the integrated Lean~4 development
+verifies all 65 public endpoints.
 \end{abstract}
 
 \section{Introduction}
@@ -112,7 +118,11 @@ dependencies, including Mathlib and Chudnovsky's formalization.
 The fetch script obtains the latter from \cite{chud} and verifies its
 pinned \nolinkurl{SOURCE-MANIFEST.json} under
 \nolinkurl{vendor/chudnovsky}. Verification matched 989 of 989 frozen
-source files. The Milestone~5C audit covered 64 declarations, including all
+source files. The integrated Milestone~6 hosted run checked exactly
+\texttt{[propext, Classical.choice, Quot.sound]} for 87 audited
+declarations, including all 65 public endpoints. Hosted Nanoda
+replayed all 65 endpoints, checked 124,551 declarations with zero errors,
+and exited with code~0. The Milestone~5C audit covered 64 declarations, including all
 49 public endpoints, with exactly the standard axioms
 \texttt{[propext, Classical.choice, Quot.sound]} and zero \texttt{sorry}.
 The combined Milestone~5B and~5C hosted build confirmed the same
@@ -150,6 +160,9 @@ Chudnovsky files. Nanoda exited with code~0. The Milestone~5B
 row is the pre-M5C merge run on \texttt{de1c0e0}, merging \texttt{7e179ba4}
 into \texttt{ca796f5c}. Its 62 audited declarations had the same exact
 axiom set and all 989 frozen files matched. Nanoda exited with code~0.
+The integrated Milestone~6 run succeeded in 31m5s on test merge
+\texttt{40a3d66}, merging \texttt{f5382c1a} into \texttt{162ac3d1}.
+All 989 frozen Chudnovsky files matched and Nanoda exited with code~0.
 
 \begin{center}
 \small
@@ -164,6 +177,7 @@ Milestone & Proof head & Checkout & Lean jobs & Audited & Endpoints & Nanoda\\
 5B & \texttt{7e179ba4} & \texttt{de1c0e0} & 5,855 & 62 & 47 & 124,218\\
 5C & \texttt{65124f73} & \texttt{36788bb} & 5,846 & 64 & 49 & 123,906\\
 5B + 5C & \texttt{089abf24} & \texttt{34e51b9} & 5,859 & 77 & 62 & 124,280\\
+6 & \texttt{f5382c1a} & \texttt{40a3d66} & 5,906 & 87 & 65 & 124,551\\
 \hline
 \end{tabular}
 \end{center}
@@ -190,13 +204,20 @@ SHA-256 digests of the hosted exports are listed below.
 \texttt{a19d077435162937bfab40fd3ef38d7f7cf9218925d30b2c68b6748ac82e5f84}\\
 \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48302111251}{Combined M5B and M5C, run \#48302111251}
 (\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48302111251/job/148296861912}{job 148296861912})\\
-\texttt{cf22fa73c5ec837c2bd4aa35e40a0a686fd291f092566fb20755654a55b62ec7}
+\texttt{cf22fa73c5ec837c2bd4aa35e40a0a686fd291f092566fb20755654a55b62ec7}\\
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024}{M6, run \#48313571024}
+(\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024/job/148336858226}{job 148336858226}, 65 endpoints)\\
+\texttt{e208a16987035d392bc1d6cfd1fa0d11304572b264bd4d7baa8dd0fe5f1b8cc9}
 \end{quote}
 
 \paragraph{Local replay.}
 The local validation records give the following export SHA-256 digests.
 The local Milestone~2 record reports zero typechecker errors and one
 pretty-printer error. The M5B entry is for 47 endpoints, pre-M5C merge.
+The M6 local replay at \texttt{01a27266} predates PR~\#5 integration.
+It completed 5,893 Lake jobs and audited 74 declarations, including
+all 52 public endpoints. Nanoda checked 124,334 declarations with zero
+errors and exited with code~0.
 
 \begin{quote}
 \small
@@ -206,7 +227,8 @@ M3 & \texttt{0a6a610b0f180709e958d1e4e962687049add92c075c93e0ee2c79f6ecf821b4}\\
 M4 & \texttt{09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907}\\
 M5A & \texttt{0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e}\\
 M5B & \texttt{5d22a3ef6140b31296ecec537aeaca172c9978bbbe8a3a0d6f6f7fe1b7f2b7fe}\\
-\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/blob/7d68ce9ebf4b8860af9903233a65e6136908b270/validation/milestone5c-gem2-gem3-lean4.txt}{M5C} & \texttt{6bbf496d0d186f0cf584e97e284cc6ae9111be8e060c86eeaee087361acc5429}
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/blob/7d68ce9ebf4b8860af9903233a65e6136908b270/validation/milestone5c-gem2-gem3-lean4.txt}{M5C} & \texttt{6bbf496d0d186f0cf584e97e284cc6ae9111be8e060c86eeaee087361acc5429}\\
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/blob/f5382c1ab18af61b6b6e799a7b6bf827b8bd0191/validation/milestone6-quadratic-lean4.txt}{M6 (52)} & \texttt{2a4a396560d784a333ee9634c0cb3a9ec97e55739688ea6e25680cd3df6ff0e7}
 \end{tabular}
 \end{quote}
 
@@ -218,6 +240,8 @@ $S$-unit ratios and linear forms, and mechanical words.
 Section~\ref{sec:gaussian} develops the Gaussian-rational analogue,
 including split-prime denominators and simultaneous approximation
 to the two coordinates of powers of a Gaussian base.
+Section~\ref{sec:quadratic} gives the LeVeque--Roth lower bound over
+$\mathbb Q(\sqrt{2})$ and the prose sharpness argument.
 
 \section{The selected arithmetic minor}
 
@@ -1157,6 +1181,139 @@ excludes $\{2+\mathrm i,1-2\mathrm i\}$ from
 \nolinkurl{GaussianPrimeSet}, since the two elements differ by the
 unit $-\mathrm i$.
 
+\section{Sharp LeVeque--Roth Approximation over \texorpdfstring{$\mathbb Q(\sqrt{2})$}{Q(sqrt(2))}}
+\label{sec:quadratic}
+
+\subsection{Relative height and the formal lower bound}
+
+Let $K_0=\mathbb Q(\sqrt{2})$ and $\mathcal O=\Z[\sqrt{2}]$. The
+embeddings are $\iota_1(a+b\sqrt{2})=a+b\sqrt{2}$ and
+$\iota_2(a+b\sqrt{2})=a-b\sqrt{2}$. For coprime $x,y\in\mathcal O$
+with $y\ne0$, the relative multiplicative height is
+\[
+H_{K_0}(x/y)=
+ \max(|\iota_1(x)|,|\iota_1(y)|)\,
+ \max(|\iota_2(x)|,|\iota_2(y)|).
+\]
+Lean calls this product \texttt{coordinateHeight x y} for any pair.
+For arbitrary $x,y$ with $y\ne0$, \texttt{relativeHeight x y}
+divides the product by $|N_{K_0/\mathbb Q}(\gcd_{\mathcal O}(x,y))|$.
+The resulting $H_{K_0}(\alpha)$ depends only on $\alpha=x/y$.
+It is the square of the absolute Weil height $H(\alpha)$, since the
+relative height takes the product over both real embeddings and the
+absolute height takes its square root after cancellation.
+The theorem \nolinkurl{relativeHeight_eq_primitive_mahlerMeasure}
+identifies $H_{K_0}(\alpha)=H(\alpha)^2$ with the Mahler measure of
+the primitive relative characteristic polynomial
+\[
+N(y)X^2-\operatorname{Tr}(x\bar y)X+N(x)\in\Z[X]
+\]
+formed from a coprime pair, where $N$ and $\operatorname{Tr}$ are the
+norm and trace to $\mathbb Q$ and $\bar y=\iota_2(y)$. For reduced
+$a/q\in\mathbb Q$ with $q>0$,
+$H_{K_0}(a/q)=\max(|a|,q)^2$.
+
+\begin{theorem}\label{thm:quadratic}
+For every $\varepsilon>0$ there is $H_0\in\mathbb R$ such that
+for every $\alpha\in K_0$ with $H_{K_0}(\alpha)\ge H_0$,
+\[
+|\Omega-\alpha|>H_{K_0}(\alpha)^{-(2+\varepsilon)}
+                =H(\alpha)^{-(4+2\varepsilon)} .
+\]
+\end{theorem}
+
+The three public Lean endpoints establish the lower bound only.
+The coordinate-height endpoint, \nolinkurl{omega_quadratic_coordinate_height},
+uses the raw height on arbitrary pairs $x,y\in\mathcal O$ with
+$y\ne0$. It gives the relative-height bound on reduced pairs.
+The pair endpoint \nolinkurl{omega_quadratic_leveque_roth} uses the
+relative height directly, as does the triple endpoint
+\nolinkurl{omega_quadratic_leveque_roth_triple} for
+$\alpha=(a+b\sqrt{2})/q$ with $a,b\in\Z$ and $q$ a positive integer.
+Rational inputs are included as elements of $K_0$.
+
+The relative-height and triple endpoints accept inputs without a
+coprimality hypothesis. \nolinkurl{EuclideanDomain.gcd} in $\mathcal O$
+automatically cancels common ideal factors. For example,
+$1/(3-\sqrt{2})=(3+\sqrt{2})/7$, and the factor $3+\sqrt{2}$ divides
+$7$ in $\mathcal O$ and has norm $7$. The raw heights of these two
+presentations are $7$ and $49$, respectively, and the relative height
+is $7$ in both. All three endpoints permit $x=0$ (or $a=b=0$)
+and quantify the cutoff as $\exists H_0\in\mathbb R$ without a
+separate $2\le H_0$ clause.
+
+\subsection{The same minor under both embeddings}
+
+The proof clears the selected elliptic minor with the actual
+quadratic denominators $y_i$ directly in
+$\Z[\mathrm i,\sqrt{2}]$ (\nolinkurl{GaussianSqrtTwo}). For its nonzero
+determinant $z$, the involution $\sigma$ fixes $\mathrm i$ and the
+Gaussian grid and sends $\sqrt{2}$ to $-\sqrt{2}$.
+Consequently $z\,\sigma(z)\in\Gauss\setminus\{0\}$ and
+$1\le|\iota_1(z)|\,|\iota_2(z)|$, using the extensions of the two
+embeddings that fix $\mathrm i$. The two factors evaluate the same
+cleared determinant.
+
+The conjugate minor is bounded at the unshifted base point
+\texttt{basePoint + 0} by \nolinkurl{unshifted_log_det_le}.
+Its conjugate chart growth is charged at the same nonnegative net degrees
+$J_i$ as the denominator factors. In \nolinkurl{selected_log_det_lower}
+the resulting contribution at each $i$ is bounded by
+\[
+|y_i|\,|\sigma(y_i)|\,\max(1,|\sigma(x_i/y_i)|)
+ = |y_i|\max(|\sigma(y_i)|,|\sigma(x_i)|)
+ \le \operatorname{coordinateHeight}(x_i,y_i).
+\]
+Here $x_i,y_i$ are evaluated via $\iota_1$ in the unconjugated
+factors. After gcd reduction this absorbs both the clearing cost and
+the conjugate growth into the relative height with zero extra
+factor-of-two loss. The displaced direct minor gives the analytic
+upper bound, and the two estimates contradict one another at every
+exponent above $2$ in relative height.
+
+\subsection{Sharpness by pigeonholing}
+\label{sec:quadratic-sharpness}
+
+\noindent\textbf{[PROSE-ONLY] Proposition.}
+There are infinitely many distinct $p/q\in K_0\setminus\mathbb Q$
+such that $|\Omega-p/q|\ll H_{K_0}(p/q)^{-2}$.
+This sharpness statement is unformalized.
+
+\begin{proof}
+The substitution $u=t^4$ gives $\Omega=\tfrac12 B(1/4,1/2)$.
+Schneider's 1941 beta-value theorem \cite{schneider} applies since
+$1/4$, $1/2$, and their sum $3/4$ are nonintegral rationals.
+Thus $\Omega$ is transcendental and, in particular, $\Omega\notin K_0$.
+
+For a positive integer $N$, choose $p,q\in\mathcal O$ with each of the
+four integer coefficients in $\{0,\dots,N\}$. The $(N+1)^4$ real
+values $p-\Omega q$ are distinct because $\Omega\notin K_0$.
+They lie in an interval of length $O(N)$, so two adjacent values
+have a gap $O(N^{-3})$. Use $p,q$ now for the differences of their
+respective coordinates. Both embeddings of $p$ and $q$ are $O(N)$,
+and $0<|p-\Omega q|\ll N^{-3}$. If $q=0$, the nonzero norm of $p$
+gives $|p|\gg N^{-1}$, impossible for large $N$. The nonzero norm of
+$q$ then gives $|q|\gg N^{-1}$, so $|p|\ll|q|$ and
+$H_{K_0}(p/q)\le\operatorname{coordinateHeight}(p,q)\ll N|q|$.
+Since $|q|\ll N$,
+\[
+|\Omega-p/q|\ll N^{-3}/|q|
+              \ll (N|q|)^{-2}\ll H_{K_0}(p/q)^{-2}.
+\]
+The errors tend to zero and are positive, forcing infinitely many
+distinct quotients. For reduced rationals $a/b$ among them, the
+height formula would give $|\Omega-a/b|\ll\max(|a|,b)^{-4}\le Cb^{-4}$
+for a fixed $C$. An infinite rational subsequence would contradict
+Chudnovsky's ordinary irrationality exponent $\mu(\Omega)=2$
+\cite{chud}. The remaining infinitely many quotients are genuinely
+quadratic, giving sharpness at exponent $2$ in relative height
+and $4$ in absolute height.
+\end{proof}
+
+Lean's \nolinkurl{omega_irrational} only excludes rational values
+of $\Omega$. The three formal lower-bound endpoints have neither
+Schneider's transcendence result nor $\mu(\Omega)=2$ as a hypothesis.
+
 \appendix
 \section{Constants for the numerical controls}
 
@@ -1218,7 +1375,8 @@ and determinant-cutoff margins for its trial weights. The denominator
 cutoffs in Theorem~\ref{thm:main} and Corollary~\ref{cor:pure-dyadic}
 are non-effective.
 
-\begin{thebibliography}{10}
+\clearpage
+\begin{thebibliography}{11}
 \setlength{\itemsep}{0pt}
 \bibitem{chud} G.~V. Chudnovsky, \emph{The irrationality exponent of
  the lemniscate period: A determinant proof with a Lean 4 formalization},
@@ -1250,5 +1408,8 @@ are non-effective.
 \bibitem{lothaire} M. Lothaire, \emph{Algebraic Combinatorics on Words},
  Cambridge University Press (2002),
  \href{https://www.cambridge.org/core/books/abs/algebraic-combinatorics-on-words/sturmian-words/D7AD019B0546AE7258C6B38B13F14CAE}{Ch.~2}.
+\bibitem{schneider} Th. Schneider, \emph{Zur Theorie der Abelschen
+ Funktionen und Integrale}, J. Reine Angew. Math. 183 (1941), 110--128.
+ \href{https://doi.org/10.1515/crll.1941.183.110}{DOI}.
 \end{thebibliography}
 \end{document}

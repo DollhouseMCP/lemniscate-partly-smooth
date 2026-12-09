@@ -62,6 +62,9 @@ import LemniscateDyadic
 #check LemniscateDyadic.omega_gaussian_multiple_S_unit_ridout
 #check LemniscateDyadic.omega_gaussian_multiple_pure_base
 #check LemniscateDyadic.omega_gaussian_multiple_base_exponent
+#check LemniscateDyadic.omega_quadratic_coordinate_height
+#check LemniscateDyadic.omega_quadratic_leveque_roth
+#check LemniscateDyadic.omega_quadratic_leveque_roth_triple
 
 #print axioms LemniscateDyadic.omega_partly_dyadic
 #print axioms LemniscateDyadic.omega_pure_dyadic
@@ -140,3 +143,13 @@ import LemniscateDyadic
 #print axioms LemniscateDyadic.omega_gaussian_multiple_S_unit_ridout
 #print axioms LemniscateDyadic.omega_gaussian_multiple_pure_base
 #print axioms LemniscateDyadic.omega_gaussian_multiple_base_exponent
+#print axioms LemniscateDyadic.omega_quadratic_coordinate_height
+#print axioms LemniscateDyadic.omega_quadratic_leveque_roth
+#print axioms LemniscateDyadic.omega_quadratic_leveque_roth_triple
+#print axioms LemniscateDyadic.Quadratic.one_le_norm_mul_conjugate
+#print axioms LemniscateDyadic.Quadratic.relativeHeight_eq_primitive_mahlerMeasure
+#print axioms LemniscateDyadic.Quadratic.cofinal_jetMinors
+#print axioms LemniscateDyadic.Quadratic.norm_chartMinor_eq
+#print axioms LemniscateDyadic.Quadratic.integral_minor
+#print axioms LemniscateDyadic.Quadratic.unshifted_log_det_le
+#print axioms LemniscateDyadic.Quadratic.selected_log_det_lower
