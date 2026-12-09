@@ -1,2 +1,6 @@
 import LemniscateDyadic.Affine
 import LemniscateDyadic.Corollaries
+import LemniscateDyadic.ConvergentDecay
+import LemniscateDyadic.Reciprocal
+import LemniscateDyadic.SUnits
+import LemniscateDyadic.Sturmian
