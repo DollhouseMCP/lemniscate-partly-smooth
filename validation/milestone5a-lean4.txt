@@ -1,0 +1,80 @@
+Lemniscate Milestone 5A Lean 4 validation (LOCAL and HOSTED)
+Recorded 2026-12-09
+
+Proof and replay configuration revision
+58f1e4c5c599e3f59f79201ab3c34625f9f353f7
+Base 64017c7aa146e85cf0a0eafd4ea9bc61ceaed4d7
+
+Toolchain
+leanprover/lean4:v4.34.1
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+
+Local build and controls
+All Lean verification and replay commands ran under taskpolicy -b.
+Build completed successfully (5842 jobs).
+Lake reported 105 existing warnings from the frozen Chudnovsky snapshot.
+The project sources produced zero warnings and errors.
+Verified the dependency set of 49 declarations, including 34 endpoints.
+Every audited declaration depends on exactly [propext, Classical.choice, Quot.sound].
+Axioms.lean, Controls.lean, Affine.lean, and Corollaries.lean passed with warningAsError=true.
+Controls checked the zero-based decimal blocks, Yu's written denominator and numerator,
+the maximal-digit mixed-radix carry, and signed affine rescaling.
+The project proof-source guard passed.
+PASS: 989 frozen files match SOURCE-MANIFEST.json.
+
+Independent kernel replay (LOCAL)
+lean4export 076e8e57707e813375e8f9da8bf989799ace9680
+Nanoda 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+Exported endpoint LemniscateDyadic.omega_partly_dyadic
+Exported endpoint LemniscateDyadic.omega_pure_dyadic
+Exported endpoint LemniscateDyadic.omega_dyadic_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_dyadic_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_partly_base
+Exported endpoint LemniscateDyadic.omega_pure_base
+Exported endpoint LemniscateDyadic.omega_base_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_base_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_partly_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_pure_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_smooth_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_smooth_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_twosided_ridout_reduced
+Exported endpoint LemniscateDyadic.omega_twosided_ridout_nonzero
+Exported endpoint LemniscateDyadic.omega_S_unit_ridout
+Exported endpoint LemniscateDyadic.omega_irrational
+Exported endpoint LemniscateDyadic.omega_convergent_smooth_content
+Exported endpoint LemniscateDyadic.omega_convergent_valuation
+Exported endpoint LemniscateDyadic.omega_equal_block_separation
+Exported endpoint LemniscateDyadic.omega_fixed_period_digit_bound
+Exported endpoint LemniscateDyadic.omega_fixed_period_word_bound
+Exported endpoint LemniscateDyadic.omega_base_digit_runs
+Exported endpoint LemniscateDyadic.omega_dyadic_digit_runs
+Exported endpoint LemniscateDyadic.omega_dyadic_fixed_period_digit_bound
+Exported endpoint LemniscateDyadic.omega_dyadic_fixed_period_word_bound
+Exported endpoint LemniscateDyadic.omega_unbounded_mixed_radix_runs
+Exported endpoint LemniscateDyadic.omega_affine_partly_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_affine_pure_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_affine_partly_base
+Exported endpoint LemniscateDyadic.omega_affine_pure_base
+Exported endpoint LemniscateDyadic.omega_mul_rat_twosided_ridout_nonzero
+Exported endpoint LemniscateDyadic.omega_mul_rat_twosided_ridout_reduced
+Exported endpoint LemniscateDyadic.omega_mul_rat_S_unit_ridout
+Exported endpoint LemniscateDyadic.omega_half_twosided_ridout
+Exporter exit 0
+Export SHA-256 0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e
+Checked 123842 declarations with no errors
+Nanoda exit 0
+
+Paper build
+Tectonic 0.17.0 compiled 12 pages with zero warnings or overfull boxes.
+
+Hosted GitHub Actions replay (HOSTED)
+Run #48271572907, job 148190482671, conclusion success
+https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907/job/148190482671
+GitHub test merge 7c5004d for PR head 881947a8
+Proof and replay configuration unchanged from 58f1e4c5.
+Build completed successfully (5,842 jobs).
+Audited 49 declarations, including 34 endpoints, with standard axioms only.
+PASS: 989 frozen files match SOURCE-MANIFEST.json.
+Nanoda checked 123,842 declarations with zero errors.
+Hosted export SHA-256 5a18214ac522cb41c3859e1fd4ce5bcf35896bf5954fb1e7ca41c43ec4e7fac2
+Local export SHA-256 0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e

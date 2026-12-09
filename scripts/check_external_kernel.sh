@@ -25,7 +25,7 @@ done < <(sed -nE 's/^#check (LemniscateDyadic\.omega_[[:alnum:]_]+)$/\1/p' Axiom
 test "${#endpoints[@]}" -gt 0
 printf 'Exported endpoint %s\n' "${endpoints[@]}"
 export_file="$audit_dir/lemniscate.ndjson"
-lake env "$exporter_dir/.lake/build/bin/lean4export" LemniscateDyadic.TwoSided \
+lake env "$exporter_dir/.lake/build/bin/lean4export" LemniscateDyadic \
   -- "${endpoints[@]}" > "$export_file"
 printf 'Exporter exit 0\n'
 
