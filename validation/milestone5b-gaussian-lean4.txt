@@ -31,3 +31,25 @@ Checked 123863 declarations with no errors
 Nanoda exit 0
 
 Hosted CI publishes its own build and replay results.
+
+LOCAL combined-branch verification after integrating Milestone 5A
+Combined proof and replay configuration revision
+ba656498fbece716b62d021f0b07d7f99b559219
+Main integration revision ca796f5cf43b495273f7e1842bbbf7ea0e175773
+
+Build completed successfully (5855 jobs).
+Axioms.lean and Controls.lean passed with warningAsError.
+All 62 declarations, including all 47 public endpoints,
+depend on exactly [propext, Classical.choice, Quot.sound].
+scripts/guard_proof_sources.sh passed and verified all 989 frozen files.
+All Gaussian proof sources match the first local verification.
+The build, Lean verification, and replay ran under taskpolicy -b.
+
+LOCAL independent kernel replay of the combined branch
+lean4export 076e8e57707e813375e8f9da8bf989799ace9680
+Nanoda 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+Exported endpoints 47
+Exporter exit 0
+Export SHA-256 5d22a3ef6140b31296ecec537aeaca172c9978bbbe8a3a0d6f6f7fe1b7f2b7fe
+Checked 124218 declarations with no errors
+Nanoda exit 0
