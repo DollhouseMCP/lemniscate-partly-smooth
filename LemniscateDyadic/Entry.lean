@@ -115,7 +115,7 @@ private theorem columnCoeff_eq_zero {m : ℕ} {R : Type} [CommRing R] (d : Clear
 
 theorem cleared_entry_expansion {m : ℕ} (S : ℕ) (T : Fin m → ℕ) (lambda : Gaussian)
     (p : Fin m → ℤ) (d : ClearedData m)
-    (c n : Fin m → ℕ) (hqn : ∀ i, d.q i = c i * 2 ^ n i)
+    (base : ℕ) (c n : Fin m → ℕ) (hqn : ∀ i, d.q i = c i * base ^ n i)
     (hq : ∀ i, d.q i ≠ 0)
     (hx : d.x.map gaussianCast = baseTrunc S)
     (hℓ : ∀ i, (d.ell i).map gaussianCast = Polynomial.C (d.L i : ℂ) * logTrunc (T i))
@@ -124,7 +124,7 @@ theorem cleared_entry_expansion {m : ℕ} (S : ℕ) (T : Fin m → ℕ) (lambda 
       ((∏ i, (d.q i : ℂ) ^ α i) / (∏ i, (d.q i : ℂ) ^ β i))) *
       entry S T (gaussianCast lambda) p d.q k a b β α =
       gaussianCast (∑ τ : (∀ i, Fin (α i + 1)),
-        ((2 : Gaussian) ^ exponent n β (fun i => τ i) *
+        ((base : Gaussian) ^ exponent n β (fun i => τ i) *
           rowCoeff d c k a b β (fun i => τ i)) *
             columnCoeff d (fun i => lambda * (p i : Gaussian)) (fun i => τ i) α) := by
   classical
@@ -170,8 +170,8 @@ theorem cleared_entry_expansion {m : ℕ} (S : ℕ) (T : Fin m → ℕ) (lambda 
     ← Polynomial.coeff_map, Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_prod,
     hx, hℓ]
   have hqsplit : (∏ i, (d.q i : ℂ) ^ ((τ i : ℕ) - β i)) =
-      (2 : ℂ) ^ exponent n β (fun i => τ i) * ∏ i, (c i : ℂ) ^ ((τ i : ℕ) - β i) := by
-    simp only [hqn, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, mul_pow, Finset.prod_mul_distrib,
+      (base : ℂ) ^ exponent n β (fun i => τ i) * ∏ i, (c i : ℂ) ^ ((τ i : ℕ) - β i) := by
+    simp only [hqn, Nat.cast_mul, Nat.cast_pow, mul_pow, Finset.prod_mul_distrib,
       ← pow_mul, Finset.prod_pow_eq_pow_sum, exponent]
     ring
   simp only [Q, Z, ← Polynomial.C_eq_natCast, mul_pow, ← map_pow,
@@ -184,7 +184,7 @@ theorem cleared_entry_expansion {m : ℕ} (S : ℕ) (T : Fin m → ℕ) (lambda 
         (X * ∏ i, (Polynomial.C (d.L i : ℂ) * logTrunc (T i)) ^ ((τ i : ℕ) - β i)) by
     simp only [map_mul, map_prod, map_pow, mul_pow, Finset.prod_mul_distrib]
     ring, Polynomial.coeff_C_mul, hqsplit]
-  simp only [mul_pow, Finset.prod_mul_distrib, map_pow, map_ofNat, map_prod]
+  simp only [mul_pow, Finset.prod_mul_distrib, map_pow, map_natCast, map_prod]
   ring
 
 end LemniscateDyadic

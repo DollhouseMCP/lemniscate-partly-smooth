@@ -1,0 +1,46 @@
+Lemniscate Milestone 3 Lean 4 local validation
+Recorded December 8, 2026
+
+Proof and replay configuration revision
+501740ac292fb07692ec6346d60e1c83726635f9
+
+Toolchain
+Lean (version 4.34.1, arm64-apple-darwin24.6.0, commit 5045d0056413266e57c625dcd7c365b10e377c52, Release)
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+Finite-prime port reference 97c7f2f63f6314839b1ae3cdefd1ad4c82fbc722
+
+Local build and controls
+
+All commands in the final local audit ran under taskpolicy -b.
+The full lake build completed successfully with 5822 jobs.
+Axioms.lean and Controls.lean passed with warningAsError enabled.
+All 27 audited declarations, including the 12 public endpoints,
+have exactly [propext, Classical.choice, Quot.sound] as dependencies.
+The exact Gaussian determinants for bases 2, 3, 5, 6, and 10 are
+-1600, -3600, -10000, -14400, and -40000, respectively.
+The mixed-profile, empty-set, and exponent-one controls passed.
+The independent exact dyadic control script exited 0.
+The proof source guard exited 0 and the vendor path has no Git history.
+PASS: 989 frozen files match SOURCE-MANIFEST.json.
+The manifest excludes itself and runtime/cache files created during a build.
+
+Independent kernel replay
+
+lean4export 076e8e57707e813375e8f9da8bf989799ace9680
+Nanoda 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+Exported endpoint LemniscateDyadic.omega_partly_dyadic
+Exported endpoint LemniscateDyadic.omega_pure_dyadic
+Exported endpoint LemniscateDyadic.omega_dyadic_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_dyadic_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_partly_base
+Exported endpoint LemniscateDyadic.omega_pure_base
+Exported endpoint LemniscateDyadic.omega_base_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_base_approximation_exponent
+Exported endpoint LemniscateDyadic.omega_partly_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_pure_smooth_finite_S
+Exported endpoint LemniscateDyadic.omega_smooth_irrationality_exponent
+Exported endpoint LemniscateDyadic.omega_smooth_approximation_exponent
+Exporter exit 0
+Export SHA-256 0a6a610b0f180709e958d1e4e962687049add92c075c93e0ee2c79f6ecf821b4
+Checked 123290 declarations with no errors
+Nanoda exit 0

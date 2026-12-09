@@ -34,15 +34,15 @@ jobs:
           lake exe cache get
           rm -rf -- "$MATHLIB_CACHE_DIR"
 
-      - name: Build the dyadic project
+      - name: Build the lemniscate project
         run: lake build
 
       - name: Verify the axiom set and statement fidelity
         run: |
           set -o pipefail
-          lake env lean Axioms.lean | tee "$RUNNER_TEMP/lemniscate-axioms.log"
+          lake env lean -DwarningAsError=true Axioms.lean | tee "$RUNNER_TEMP/lemniscate-axioms.log"
           python3 scripts/check_lean_axioms.py "$RUNNER_TEMP/lemniscate-axioms.log"
-          lake env lean Controls.lean
+          lake env lean -DwarningAsError=true Controls.lean
 
       - name: Guard the project proof sources
         run: |
@@ -53,7 +53,7 @@ jobs:
           test -z "$(git log --format=%H -- vendor/)"
           bash scripts/fetch_chudnovsky.sh
 
-      - name: Replay endpoint proofs with Nanoda
+      - name: Replay all dyadic, fixed-base and finite-prime endpoints with Nanoda
         env:
           LEAN_NUM_THREADS: 2
         run: |
@@ -71,4 +71,4 @@ jobs:
           cargo build --manifest-path "$checker/Cargo.toml" --locked --release -j 2
           # The replay script expects the checker under its checkout's target directory.
           ln -s "$CARGO_TARGET_DIR" "$checker/target"
-          bash scripts/check_external_kernel.sh "$exporter" "$checker" "$RUNNER_TEMP/dyadic-audit"
+          bash scripts/check_external_kernel.sh "$exporter" "$checker" "$RUNNER_TEMP/lemniscate-audit"

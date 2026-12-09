@@ -18,15 +18,14 @@ test "$exporter_revision" = 076e8e57707e813375e8f9da8bf989799ace9680
 test "$checker_revision" = 7aa17cf6d5aca6a298db935f5a317076db2d1e25
 printf 'lean4export %s\nNanoda %s\n' "$exporter_revision" "$checker_revision"
 
-endpoints=(
-  LemniscateDyadic.omega_partly_dyadic
-  LemniscateDyadic.omega_pure_dyadic
-  LemniscateDyadic.omega_dyadic_irrationality_exponent
-  LemniscateDyadic.omega_dyadic_approximation_exponent
-)
+endpoints=()
+while IFS= read -r endpoint; do
+  endpoints+=("$endpoint")
+done < <(sed -nE 's/^#check (LemniscateDyadic\.omega_[[:alnum:]_]+)$/\1/p' Axioms.lean)
+test "${#endpoints[@]}" -gt 0
 printf 'Exported endpoint %s\n' "${endpoints[@]}"
 export_file="$audit_dir/lemniscate.ndjson"
-lake env "$exporter_dir/.lake/build/bin/lean4export" LemniscateDyadic.Final \
+lake env "$exporter_dir/.lake/build/bin/lean4export" LemniscateDyadic.FiniteSmooth \
   -- "${endpoints[@]}" > "$export_file"
 printf 'Exporter exit 0\n'
 
@@ -52,4 +51,5 @@ Path(sys.argv[2]).write_text(json.dumps({
 PYTHON
 
 "$checker_dir/target/release/nanoda_bin" "$audit_dir/nanoda.json" | tee "$audit_dir/nanoda.log"
+grep -Eq '^Checked [1-9][0-9]* declarations with no errors$' "$audit_dir/nanoda.log"
 printf 'Nanoda exit 0\n'

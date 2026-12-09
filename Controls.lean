@@ -1,5 +1,5 @@
 import LemniscateDyadic.Spec
-import LemniscateDyadic.Final
+import LemniscateDyadic.FiniteSmooth
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -36,6 +36,94 @@ example :
       |(2 : ℝ) ^ n * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) -
         (p : ℝ)| < (2 : ℝ) ^ (-(n : ℝ) * v)} = (0 : ℝ) :=
   omega_dyadic_approximation_exponent
+
+example (base : ℕ) (hb : 2 ≤ base) :
+  ∀ (δ ν : ℝ), 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q c n : ℕ), Q ≤ q →
+      1 ≤ c → q = c * base ^ n → (c : ℝ) ≤ (q : ℝ) ^ δ →
+      (q : ℝ) ^ (-ν) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  omega_partly_base base hb
+
+example (base : ℕ) (hb : 2 ≤ base) :
+  ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ p : ℤ,
+    (base : ℝ) ^ (-(1 + ε) * (n : ℝ)) <
+      |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (base : ℝ) ^ n| :=
+  omega_pure_base base hb
+
+example (base : ℕ) (hb : 2 ≤ base) :
+  sSup {ν : ℝ | 0 < ν ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ ∃ p : ℤ,
+    |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) -
+      (p : ℝ) / (base : ℝ) ^ n| < (base : ℝ) ^ (-(n : ℝ) * ν)} = (1 : ℝ) :=
+  omega_base_irrationality_exponent base hb
+
+example (base : ℕ) (hb : 2 ≤ base) :
+  sSup {v : ℝ | 0 ≤ v ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ ∃ p : ℤ,
+    |(base : ℝ) ^ n * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) -
+      (p : ℝ)| < (base : ℝ) ^ (-(n : ℝ) * v)} = (0 : ℝ) :=
+  omega_base_approximation_exponent base hb
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ q : ℕ, Q ≤ q → ∀ p : ℤ,
+      ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  omega_partly_smooth_finite_S S ε hε
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ q : ℕ, Q ≤ q → q.primeFactors ⊆ S → ∀ p : ℤ,
+      (q : ℝ) ^ (-(1 + ε)) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  omega_pure_smooth_finite_S S ε hε
+
+example (S : Finset ℕ) (hS : ∃ r ∈ S, Nat.Prime r) :
+    sSup {ν : ℝ | 0 < ν ∧ ∀ Q : ℕ, ∃ q : ℕ, Q ≤ q ∧ q.primeFactors ⊆ S ∧ ∃ p : ℤ,
+      |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) -
+        (p : ℝ) / (q : ℝ)| < (q : ℝ) ^ (-ν)} = 1 :=
+  omega_smooth_irrationality_exponent S hS
+
+example (S : Finset ℕ) (hS : ∃ r ∈ S, Nat.Prime r) :
+    sSup {v : ℝ | 0 ≤ v ∧ ∀ Q : ℕ, ∃ q : ℕ, Q ≤ q ∧ q.primeFactors ⊆ S ∧ ∃ p : ℤ,
+      |(q : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) -
+        (p : ℝ)| < (q : ℝ) ^ (-v)} = 0 :=
+  omega_smooth_approximation_exponent S hS
+
+-- The mixed profile is covered by a power of six. Both single-prime covers fail.
+example :
+    (2 ^ 5 * 3 ^ 3 : ℕ) ∣ 6 ^ 5 ∧
+      (∀ n : ℕ, ¬ (2 ^ 5 * 3 ^ 3 : ℕ) ∣ 2 ^ n) ∧
+      (∀ n : ℕ, ¬ (2 ^ 5 * 3 ^ 3 : ℕ) ∣ 3 ^ n) := by
+  refine ⟨by decide, fun n hd => ?_, fun n hd => ?_⟩
+  · have h3 : Nat.Prime 3 := by decide
+    exact (by decide : ¬ 3 ∣ (2 : ℕ)) (h3.dvd_of_dvd_pow (dvd_trans (by decide) hd))
+  · have h2 : Nat.Prime 2 := by decide
+    exact (by decide : ¬ 2 ∣ (3 : ℕ)) (h2.dvd_of_dvd_pow (dvd_trans (by decide) hd))
+
+example : FinitePrimes.smoothPart {2, 3} (2 ^ 5 * 3 ^ 3 * 7) = 2 ^ 5 * 3 ^ 3 := by
+  decide +kernel
+
+-- The empty set has no smooth denominator at or above the cutoff two.
+example : ¬ ∃ q : ℕ, 2 ≤ q ∧ q.primeFactors ⊆ ∅ := by
+  rintro ⟨q, hq, hsub⟩
+  have h := Nat.primeFactors_eq_empty.mp (Finset.subset_empty.mp hsub)
+  omega
+
+-- The strict pure-smooth lower bound fails at exponent one beyond every cutoff.
+example (Q : ℕ) :
+    ∃ q : ℕ, Q ≤ q ∧ q.primeFactors ⊆ ({2, 3} : Finset ℕ) ∧ ∃ p : ℤ,
+      |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) -
+        (p : ℝ) / (q : ℝ)| < (q : ℝ) ^ (-1 : ℝ) := by
+  let q := (6 : ℕ) ^ (Q + 1)
+  have hq : Q ≤ q := (Nat.le_succ Q).trans
+    (Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left (by decide : 2 ≤ (6 : ℕ)) _))
+  have hqR : 0 < (q : ℝ) := by
+    exact_mod_cast (pow_pos (by decide : 0 < (6 : ℕ)) (Q + 1))
+  obtain ⟨p, hp⟩ := Binary.sharp_base
+    (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) (q : ℝ) hqR 1
+  refine ⟨q, hq, ?_, p, ?_⟩
+  · change ((6 : ℕ) ^ (Q + 1)).primeFactors ⊆ {2, 3}
+    rw [Nat.primeFactors_pow _ (Nat.succ_ne_zero _)]
+    decide +kernel
+  · simpa only [pow_one, Nat.cast_one] using hp
 
 -- Floor rounding defeats an eventual strict lower bound at exponent one.
 example (N : ℕ) :
@@ -209,6 +297,37 @@ example :
     decide +kernel
   rw [h]
   exact ⟨by decide, ⟨-6553600, by decide⟩⟩
+
+-- The two rows require distinct additive labels. With q = base² their
+-- exact nonzero determinant carries the resulting base² factor in ℤ[i].
+private def baseFixture (base : ℕ) : Matrix (Fin 2) (Fin 2) GaussianInt := fun r s =>
+  clearedJet (m := 1) (fun _ => 2) (fun _ => 2) (fun _ => base ^ 2) (fun _ => 0)
+    (fun _ => s.val + 1) (fun _ => 5) (fun j => if j = 1 then -2 else 0) r.val 0 0
+
+example : (baseFixture 2).det = -1600 ∧ (baseFixture 2).det ≠ 0 ∧
+    (2 : GaussianInt) ^ 2 ∣ (baseFixture 2).det := by
+  rw [Matrix.det_fin_two (baseFixture 2)]
+  exact ⟨by decide +kernel, by decide +kernel, ⟨-400, by decide +kernel⟩⟩
+
+example : (baseFixture 3).det = -3600 ∧ (baseFixture 3).det ≠ 0 ∧
+    (3 : GaussianInt) ^ 2 ∣ (baseFixture 3).det := by
+  rw [Matrix.det_fin_two (baseFixture 3)]
+  exact ⟨by decide +kernel, by decide +kernel, ⟨-400, by decide +kernel⟩⟩
+
+example : (baseFixture 5).det = -10000 ∧ (baseFixture 5).det ≠ 0 ∧
+    (5 : GaussianInt) ^ 2 ∣ (baseFixture 5).det := by
+  rw [Matrix.det_fin_two (baseFixture 5)]
+  exact ⟨by decide +kernel, by decide +kernel, ⟨-400, by decide +kernel⟩⟩
+
+example : (baseFixture 6).det = -14400 ∧ (baseFixture 6).det ≠ 0 ∧
+    (6 : GaussianInt) ^ 2 ∣ (baseFixture 6).det := by
+  rw [Matrix.det_fin_two (baseFixture 6)]
+  exact ⟨by decide +kernel, by decide +kernel, ⟨-400, by decide +kernel⟩⟩
+
+example : (baseFixture 10).det = -40000 ∧ (baseFixture 10).det ≠ 0 ∧
+    (10 : GaussianInt) ^ 2 ∣ (baseFixture 10).det := by
+  rw [Matrix.det_fin_two (baseFixture 10)]
+  exact ⟨by decide +kernel, by decide +kernel, ⟨-400, by decide +kernel⟩⟩
 
 example :
     let M : Matrix (Fin 3) (Fin 3) GaussianInt := fun r s =>

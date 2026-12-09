@@ -11,17 +11,17 @@ open Filter MeasureTheory QuadraticPi OAI.PiExponent SeparatedWeightPA
 open LemniscateDataConstruction LemniscateExponentConditional LemniscateSameMinorBound
 open scoped BigOperators Topology
 
-private theorem exists_dyadic_approximations_above_thresholds
-    (δ ν : ℝ) (hν : 0 < ν) (m : ℕ) (T : Thresholds m) (X : ℝ)
+private theorem exists_base_approximations_above_thresholds
+    (base : ℕ) (δ ν : ℝ) (hν : 0 < ν) (m : ℕ) (T : Thresholds m) (X : ℝ)
     (hbad : ∀ Q : ℕ, ∃ (p : ℤ) (q c n : ℕ), Q ≤ q ∧
-      1 ≤ c ∧ q = c * 2 ^ n ∧ (c : ℝ) ≤ (q : ℝ) ^ δ ∧
+      1 ≤ c ∧ q = c * base ^ n ∧ (c : ℝ) ≤ (q : ℝ) ^ δ ∧
         |Lemniscate.Omega - (p : ℝ) / q| ≤ (q : ℝ) ^ (-ν)) :
     ∃ (p : Fin m → ℤ) (q c n : Fin m → ℕ),
       (∀ i, 2 ≤ q i ∧ p i ≠ 0 ∧ |Lemniscate.Omega - (p i : ℝ) / q i| ≤ (q i : ℝ) ^ (-ν)) ∧
-      (∀ i, 1 ≤ c i ∧ q i = c i * 2 ^ n i ∧ (c i : ℝ) ≤ (q i : ℝ) ^ δ) ∧
+      (∀ i, 1 ≤ c i ∧ q i = c i * base ^ n i ∧ (c i : ℝ) ≤ (q i : ℝ) ^ δ) ∧
       AboveThresholds T (LemniscateInterpolationMatrix.rationalLogWeights q) ∧
       (∀ i, X < MatrixArithmetic.logWeights q i) := by
-  let S : Set ℕ := {q | ∃ c n : ℕ, 1 ≤ c ∧ q = c * 2 ^ n ∧ (c : ℝ) ≤ (q : ℝ) ^ δ}
+  let S : Set ℕ := {q | ∃ c n : ℕ, 1 ≤ c ∧ q = c * base ^ n ∧ (c : ℝ) ≤ (q : ℝ) ^ δ}
   -- An approximation with a denominator in S is chosen at every threshold.
   obtain ⟨R, hXR, _⟩ := exists_rat_btwn (lt_add_one X)
   let T' : Thresholds m := fun i previous => max (T i previous) R
@@ -120,10 +120,12 @@ private theorem error_margin {νEff : ℝ} (d : ScalarData νEff fixedCost)
       ring
     _ < _ := by linarith only [hinitial, hsmall]
 
-theorem omega_partly_dyadic :
-    ∀ (δ ν : ℝ), 0 ≤ δ → δ < 1 → 1 + δ < ν →
+/-- The eventual fixed-base bound for written denominators `q = c * base ^ n`.
+The boundary case `δ = 1` supplies the unrestricted bound for `ν > 2`. -/
+theorem omega_partly_base (base : ℕ) (hb : 2 ≤ base) :
+    ∀ (δ ν : ℝ), 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
       ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q c n : ℕ), Q ≤ q →
-        1 ≤ c → q = c * 2 ^ n → (c : ℝ) ≤ (q : ℝ) ^ δ →
+        1 ≤ c → q = c * base ^ n → (c : ℝ) ≤ (q : ℝ) ^ δ →
         (q : ℝ) ^ (-ν) <
           |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| := by
   intro δ ν hδ hδ1 hν
@@ -133,7 +135,7 @@ theorem omega_partly_dyadic :
   have hνpos : 0 < ν := by linarith
   have hνEff : 2 < ν + U := by dsimp [U]; linarith
   have hbad (Q : ℕ) : ∃ (p : ℤ) (q c n : ℕ), Q ≤ q ∧
-      1 ≤ c ∧ q = c * 2 ^ n ∧ (c : ℝ) ≤ (q : ℝ) ^ δ ∧
+      1 ≤ c ∧ q = c * base ^ n ∧ (c : ℝ) ≤ (q : ℝ) ^ δ ∧
       |Lemniscate.Omega - (p : ℝ) / q| ≤ (q : ℝ) ^ (-ν) := by
     obtain ⟨p, q, c, n, hq, hc, hqn, hco, herr⟩ := h (max Q 2) (le_max_right _ _)
     exact ⟨p, q, c, n, (le_max_left _ _).trans hq, hc, hqn, hco, herr⟩
@@ -141,7 +143,7 @@ theorem omega_partly_dyadic :
   obtain ⟨T, hT⟩ := LemniscateUnconditionalMinors.cofinal_minors d.B d.N d.square
   obtain ⟨X, hX, herr⟩ := error_margin d ν U hνpos.le hU
   obtain ⟨p, q, c, n, happ, hcn, hthreshold, hw⟩ :=
-    exists_dyadic_approximations_above_thresholds δ ν hνpos d.B.m T X hbad
+    exists_base_approximations_above_thresholds base δ ν hνpos d.B.m T X hbad
   have hq (i : Fin d.B.m) := (happ i).1
   have hp (i : Fin d.B.m) := (happ i).2.1
   obtain ⟨e, he, han⟩ := eventual_analytic_bound ν hνpos.le d p q X hq hX
@@ -182,8 +184,8 @@ theorem omega_partly_dyadic :
     have hh := d.B.K_pos
     rw [d.square] at hh
     exact Nat.pos_of_ne_zero (fun hz => by simp [hz] at hh)
-  have hlower := selected_minor_dyadic_lower p q c n hq (fun i => (hcn i).1)
-    (fun i => (hcn i).2.1) (fun i => (hcn i).2.2) hδ1.le hN
+  have hlower := selected_minor_base_lower base hb p q c n hq (fun i => (hcn i).1)
+    (fun i => (hcn i).2.1) (fun i => (hcn i).2.2) hδ1 hN
     (by exact_mod_cast d.B.w0_pos) (by exact_mod_cast d.B.v0_pos) hθ
     (one_div_nonneg.mpr hθ.le) hHR d.P.A_pos.le hX (fun i => (hw i).le) hcard selection hdet
   have harith : -1 + U * x + δ * mean d q H - (arithmeticError d q X + U / X) ≤
@@ -217,6 +219,35 @@ theorem omega_partly_dyadic :
   · rw [max_eq_left hh] at hupper
     dsimp only [cost] at hcolH
     linarith only [hupper, harith, hcolH, mul_nonneg hU hx, mul_nonneg hδ hm0]
+
+theorem omega_pure_base (base : ℕ) (hb : 2 ≤ base) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ p : ℤ,
+      (base : ℝ) ^ (-(1 + ε) * (n : ℝ)) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (base : ℝ) ^ n| :=
+  Binary.pure_of_partly_base _ base hb (fun δ ν hδ hδ1 =>
+    omega_partly_base base hb δ ν hδ hδ1.le)
+
+theorem omega_base_irrationality_exponent (base : ℕ) (hb : 2 ≤ base) :
+    sSup {ν : ℝ | 0 < ν ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ ∃ p : ℤ,
+      |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) -
+        (p : ℝ) / (base : ℝ) ^ n| < (base : ℝ) ^ (-(n : ℝ) * ν)} = (1 : ℝ) :=
+  (Binary.exponents_base _ (base : ℝ) (by exact_mod_cast (by omega : 0 < base))
+    (omega_pure_base base hb)).1
+
+theorem omega_base_approximation_exponent (base : ℕ) (hb : 2 ≤ base) :
+    sSup {v : ℝ | 0 ≤ v ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ ∃ p : ℤ,
+      |(base : ℝ) ^ n * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) -
+        (p : ℝ)| < (base : ℝ) ^ (-(n : ℝ) * v)} = (0 : ℝ) :=
+  (Binary.exponents_base _ (base : ℝ) (by exact_mod_cast (by omega : 0 < base))
+    (omega_pure_base base hb)).2
+
+theorem omega_partly_dyadic :
+    ∀ (δ ν : ℝ), 0 ≤ δ → δ < 1 → 1 + δ < ν →
+      ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q c n : ℕ), Q ≤ q →
+        1 ≤ c → q = c * 2 ^ n → (c : ℝ) ≤ (q : ℝ) ^ δ →
+        (q : ℝ) ^ (-ν) <
+          |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  fun δ ν hδ hδ1 => omega_partly_base 2 le_rfl δ ν hδ hδ1.le
 
 theorem omega_pure_dyadic :
     ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ p : ℤ,
