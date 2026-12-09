@@ -48,8 +48,13 @@ quotient and show that fixed $S$-unit linear forms diverge.
 If $S$ contains a prime, the supremum of approximation exponents
 for written $S$-unit ratios is zero. We rule out eventually Sturmian
 digits for both numbers in every base.
-Lean~4 verifies all 49 public endpoints, and Nanoda independently
-checks their exported proof dependencies.
+Over $\mathbb Q(\mathrm i)$ we prove two-sided Ridout bounds with
+Gaussian smooth parts and fixed-base exponent $1$ in complex modulus.
+For the split base $2+\mathrm i$, the error exceeds
+$5^{-(1+\varepsilon)n/2}$ for all Gaussian numerators and all sufficiently
+large $n$. This yields a simultaneous lower bound for the errors in
+the two coordinates of $\Omega(2+\mathrm i)^n$. The combined Lean~4
+development lists 62 public endpoints for independent Nanoda replay.
 \end{abstract}
 
 \section{Introduction}
@@ -110,6 +115,9 @@ pinned \nolinkurl{SOURCE-MANIFEST.json} under
 source files. The Milestone~5C audit covered 64 declarations, including all
 49 public endpoints, with exactly the standard axioms
 \texttt{[propext, Classical.choice, Quot.sound]} and zero \texttt{sorry}.
+The combined Milestone~5B and~5C tree lists 77 audited declarations
+and 62 public endpoints. Its fresh hosted build and replay are tracked
+by the \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/pull/5/checks}{checks for PR~\#5}.
 For external kernel replay, \texttt{lean4export} exports the public
 endpoints with their dependencies and Nanoda checks the resulting export.
 
@@ -123,6 +131,11 @@ The local build completed 5,846 Lake jobs and audited 64 declarations,
 including all 49 public endpoints. Pinned Nanoda checked 123,906
 declarations with zero errors and exited with code~0.
 
+\paragraph{Milestone 5B local replay (47 endpoints, pre-M5C merge).}
+The local build completed 5,855 Lake jobs and audited 62 declarations.
+Nanoda checked 124,218 declarations with zero errors and exited
+with code~0.
+
 \paragraph{Hosted GitHub Actions.}
 The table records each proof head and the commit checked out by the
 hosted job. The Milestone~3 and~4 checkouts were GitHub test merges,
@@ -132,7 +145,10 @@ configuration unchanged from \texttt{58f1e4c5}. The Milestone~5C
 test merge \texttt{36788bb} merged PR head \texttt{7d68ce9e} into
 \texttt{62f19f9d}. The hosted job verified the exact standard axiom
 set for all 64 audited declarations and matched all 989 frozen
-Chudnovsky files. Nanoda exited with code~0.
+Chudnovsky files. Nanoda exited with code~0. The Milestone~5B
+row is the pre-M5C merge run on \texttt{de1c0e0}, merging \texttt{7e179ba4}
+into \texttt{ca796f5c}. Its 62 audited declarations had the same exact
+axiom set and all 989 frozen files matched. Nanoda exited with code~0.
 
 \begin{center}
 \small
@@ -144,6 +160,7 @@ Milestone & Proof head & Checkout & Lean jobs & Audited & Endpoints & Nanoda\\
 3 & \texttt{58c0354c} & \texttt{8a34ead} & 5,822 & 27 & 12 & 123,290\\
 4 & \texttt{958bccf3} & \texttt{809ede4} & 5,826 & 30 & 15 & 123,485\\
 5A & \texttt{58f1e4c5} & \texttt{7c5004d} & 5,842 & 49 & 34 & 123,842\\
+5B & \texttt{7e179ba4} & \texttt{de1c0e0} & 5,855 & 62 & 47 & 124,218\\
 5C & \texttt{65124f73} & \texttt{36788bb} & 5,846 & 64 & 49 & 123,906\\
 \hline
 \end{tabular}
@@ -163,6 +180,9 @@ SHA-256 digests of the hosted exports are listed below.
 \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907}{M5A, run \#48271572907}
 (\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907/job/148190482671}{job 148190482671})\\
 \texttt{5a18214ac522cb41c3859e1fd4ce5bcf35896bf5954fb1e7ca41c43ec4e7fac2}\\
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48294814909}{M5B, run \#48294814909}
+(\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48294814909/job/148271319853}{job 148271319853}, 47 endpoints, pre-M5C merge)\\
+\texttt{d6be5a4c6276d3fff85590a11a352cb7965b9d548f9e6eaf618262e93209004b}\\
 \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606}{M5C, run \#48289997606}
 (\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606/job/148254643078}{job 148254643078})\\
 \texttt{a19d077435162937bfab40fd3ef38d7f7cf9218925d30b2c68b6748ac82e5f84}
@@ -171,7 +191,7 @@ SHA-256 digests of the hosted exports are listed below.
 \paragraph{Local replay.}
 The local validation records give the following export SHA-256 digests.
 The local Milestone~2 record reports zero typechecker errors and one
-pretty-printer error.
+pretty-printer error. The M5B entry is for 47 endpoints, pre-M5C merge.
 
 \begin{quote}
 \small
@@ -180,6 +200,7 @@ M2 & \texttt{5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80}\\
 M3 & \texttt{0a6a610b0f180709e958d1e4e962687049add92c075c93e0ee2c79f6ecf821b4}\\
 M4 & \texttt{09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907}\\
 M5A & \texttt{0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e}\\
+M5B & \texttt{5d22a3ef6140b31296ecec537aeaca172c9978bbbe8a3a0d6f6f7fe1b7f2b7fe}\\
 \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/blob/7d68ce9ebf4b8860af9903233a65e6136908b270/validation/milestone5c-gem2-gem3-lean4.txt}{M5C} & \texttt{6bbf496d0d186f0cf584e97e284cc6ae9111be8e060c86eeaee087361acc5429}
 \end{tabular}
 \end{quote}
@@ -189,6 +210,9 @@ consequences. Sections~\ref{sec:extensions}--\ref{sec:affine} give the
 general-base, finite-prime, and affine results and their corollaries.
 Section~\ref{sec:reciprocal} treats the reciprocal, convergents,
 $S$-unit ratios and linear forms, and mechanical words.
+Section~\ref{sec:gaussian} develops the Gaussian-rational analogue,
+including split-prime denominators and simultaneous approximation
+to the two coordinates of powers of a Gaussian base.
 
 \section{The selected arithmetic minor}
 
@@ -991,6 +1015,137 @@ $N_0+i+s\le6(L-s)$. A mechanical tail thus produces equal blocks
 starting at $N_0+i$ and $N_0+i+s$ that violate the equal-block estimate
 with $\varepsilon=1/7$ for either number.
 \end{proof}
+
+\section{Gaussian-Rational Ridout for Split Primes}\label{sec:gaussian}
+
+Embed $\Gauss$ in $\C$ and view $\Omega$ as a real point in $\C$.
+All heights and smooth parts in this section use the complex modulus
+$|z|=\|z\|_{\C}=\sqrt{N(z)}$. The algebraic norm is $N(z)=|z|^2$.
+Let $S$ be a finite set of pairwise non-associated Gaussian primes,
+the hypothesis \nolinkurl{GaussianPrimeSet} in Lean. The units
+$\{\pm1,\pm\mathrm i\}$ act on each prime to give its associate class.
+For $z\ne0$, define
+\[
+ s_S(z)=\prod_{\pi\in S}\pi^{v_\pi(z)},\qquad
+ |s_S(z)|=\prod_{\pi\in S}|\pi|^{v_\pi(z)}.
+\]
+The predicate \nolinkurl{GaussianSupported} $S\,z$ says that every Gaussian
+prime divisor of $z$ is associated to an element of $S$.
+
+\subsection{Two-sided bounds and proof}
+
+For each $\varepsilon>0$ there is $Q\ge2$ such that for all
+$p,q\in\Gauss$ with $p\ne0$ and $|q|\ge Q$,
+\begin{equation}\label{eq:gaussian-ridout}
+ |s_S(p)|\,|s_S(q)|\,|q|^{-2-\varepsilon}
+ < \left|\Omega-\frac pq\right|.
+\end{equation}
+For coprime pairs, see
+\nolinkurl{omega_gaussian_twosided_ridout_reduced}.
+For arbitrary written fractions, see
+\nolinkurl{omega_gaussian_twosided_ridout_nonzero}.
+
+If both $p$ and $q$ are $S$-supported, \nolinkurl{omega_gaussian_S_unit_ridout} gives
+$|\Omega-p/q|>|q|^{-\varepsilon}$. Nonempty $S$ gives infinite
+families of $S$-units by taking powers of a prime in $S$.
+For $S=\varnothing$, the only supported nonzero elements are units
+of modulus $1$.
+
+The proof uses the selected elliptic minor with the exact ratios
+$p_j/q_j$ as interpolation data. Rounding $|q_j|$ up to an integer
+supplies the logarithmic weights for counting labels, with bounded
+additive error in those weights. The clearing and the analytic
+displacements use the original Gaussian integers. For coprime
+pairs the numerator and denominator profiles assign disjoint prime
+classes to the two row decompositions. In the Gaussian Euclidean
+domain the prime-power divisors from distinct classes can be
+multiplied. If their product divides the nonzero cleared determinant,
+the modulus of that determinant is at least the modulus of the
+product, since the remaining nonzero Gaussian integer has modulus
+at least $1$. Unscaling and comparing with the analytic bound gives
+the coprime result. Gaussian gcd reduction and the positive error gap
+for the finitely many nearby fractions of bounded reduced height
+extend it to written denominators.
+
+For $S=\varnothing$, inert rational primes, the ramified prime
+$1+\mathrm i$, or conjugate-closed pairs $\{\pi,\bar\pi\}$,
+the bounds parallel real Ridout or give cases with comparable or
+weaker estimates from rational-integer smooth parts. The gain beyond
+rationalizing the denominator comes from selecting a split prime
+without its conjugate, for example $S=\{2+\mathrm i\}$ with
+$2-\mathrm i$ excluded.
+
+\subsection{Gaussian bases and simultaneous approximation}
+
+Let $\beta\in\Gauss$ with $|\beta|>1$. The theorem
+\nolinkurl{omega_gaussian_partly_base} gives $|\Omega-p/q|>|q|^{-\nu}$
+for sufficiently large $|q|$ when $q=c\beta^n$, $|c|\le |q|^\delta$,
+$0\le\delta\le1$, and $\nu>1+\delta$.
+The pure-power case \nolinkurl{omega_gaussian_pure_base} gives
+$|\Omega-p/\beta^n|>|\beta|^{-(1+\varepsilon)n}$ eventually for every
+$\varepsilon>0$, uniformly in $p$. Rounding $\beta^n\Omega$ to a
+nearest Gaussian integer gives error at most
+$|\beta|^{-n}/\sqrt{2}$. Thus
+\nolinkurl{omega_gaussian_base_irrationality_exponent} gives
+$\mu_\beta^{\Gauss}(\Omega)=1$, the supremum of positive $\nu$ for
+which $|\Omega-p/\beta^n|<|\beta|^{-n\nu}$ for arbitrarily large $n$.
+
+Since $|2+\mathrm i|=\sqrt{5}$,
+\nolinkurl{omega_gaussian_base_2_add_I} gives
+\[
+ \left|\Omega-\frac{p}{(2+\mathrm i)^n}\right|
+ > 5^{-(1+\varepsilon)n/2}=|(2+\mathrm i)^n|^{-1-\varepsilon}.
+\]
+Rationalizing with $(2-\mathrm i)^n$ writes the denominator as $5^n$.
+Applying real Ridout to the real part at this denominator gives only
+the scale $5^{-(1+\varepsilon)n}=|(2+\mathrm i)^n|^{-2-2\varepsilon}$
+when the real part of the numerator is used. The Gaussian bound
+halves the exponent in this comparison by retaining the original
+split-prime denominator.
+
+Write $\beta^n=u_n+\mathrm i v_n$. Multiplying the pure-base
+inequality by $|\beta|^n$ bounds the distance from
+$\Omega\beta^n$ to $a+\mathrm i b$. Applying it with
+$\varepsilon/2$ absorbs the factor $\sqrt{2}$ in passing to the
+maximum of the coordinate errors. For all sufficiently large $n$
+and all $a,b\in\Z$, \nolinkurl{omega_lucas_pair_nonapprox} gives
+\[
+ \max\bigl(|\Omega u_n-a|,|\Omega v_n-b|\bigr)>|\beta|^{-\varepsilon n}.
+\]
+The specialization \nolinkurl{omega_lucas_pair_2_add_I_nonapprox}
+gives the lower bound $5^{-\varepsilon n/2}$. Both results concern the
+simultaneous maximum. The coordinate exceeding the bound may depend
+on $n,a,b$.
+
+\subsection{Nonzero Gaussian-rational multiples and controls}
+
+For $r,s\in\Gauss\setminus\{0\}$, the four multiple endpoints apply
+to $(r/s)\Omega$, including $\mathrm i\Omega$ and the lattice
+half-period $(1+\mathrm i)\Omega/2$. Their scope is multiplication
+by $\mathbb Q(\mathrm i)^\times$, with additive shift fixed at zero.
+The bounds in \eqref{eq:gaussian-ridout} and its $S$-unit corollary
+are given by \nolinkurl{omega_gaussian_multiple_twosided_ridout}
+and \nolinkurl{omega_gaussian_multiple_S_unit_ridout}.
+The pure-base bound and the corresponding exponent $1$ are given by
+\nolinkurl{omega_gaussian_multiple_pure_base} and
+\nolinkurl{omega_gaussian_multiple_base_exponent}.
+The rescaling rewrites the error using the numerator $sp$ and
+denominator $rq$. For the fixed-base bound the factor $r$ is a fixed
+cofactor, and the extra exponent in the estimate absorbs the fixed
+modulus factors.
+
+The two-sided and $S$-unit bounds above require $p\ne0$, including
+for the multiples. The partly smooth and pure base bounds, including
+the $2+\mathrm i$ specialization and the multiple pure-base bound,
+allow every Gaussian numerator, including $p=0$.
+
+In \nolinkurl{Controls.lean}, \nolinkurl{splitPrimeCleared} is a toy
+$3\times3$ cleared minor, independent of the elliptic minor selection
+used in the proof. Its determinant is $3(2+\mathrm i)$, divisible by
+$2+\mathrm i$ and indivisible by $2-\mathrm i$. A separate control
+excludes $\{2+\mathrm i,1-2\mathrm i\}$ from
+\nolinkurl{GaussianPrimeSet}, since the two elements differ by the
+unit $-\mathrm i$.
 
 \appendix
 \section{Constants for the numerical controls}

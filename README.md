@@ -11,8 +11,9 @@ Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$ and let $s_S(n)=\prod_{\ell\in S}\ell^{
 | 4 | For every finite $S$, $\varepsilon>0$, and $p\ne0$, the two-sided bound is $\lvert\Omega-p/q\rvert>s_S(\lvert p\rvert)s_S(q)q^{-2-\varepsilon}$. If both $\lvert p\rvert$ and $q$ are $S$-smooth, the error exceeds $q^{-\varepsilon}$. | 3 | 15 |
 | 5A | Formalizes all paper corollaries, including digit runs, periodic words, Yu’s equal-block estimate, continued-fraction smooth-content decay, and mixed-radix runs. Extends denominator Ridout to rational affine images and two-sided and $S$-unit Ridout to nonzero rational multiples, including the half-period. | 19 | 34 |
 | 5C | Extends two-sided and fixed-base bounds to $1/\Omega$. Bounds the next partial quotient jointly with both smooth factors of convergents. Proves divergence of fixed $S$-unit linear forms and shows that the supremum of approximation exponents for written $S$-unit ratios is zero when $S$ contains a prime. Excludes lower and upper mechanical tails for both numbers in every base. | 15 | 49 |
+| 5B | Extends two-sided and $S$-unit Ridout to Gaussian rationals. Gives fixed Gaussian-base exponent $1$, simultaneous Lucas-pair non-approximation, and bounds for nonzero Gaussian-rational multiples. | 13 | 62 |
 
-The Milestone 4 endpoints are [`omega_twosided_ridout_reduced`](LemniscateDyadic/TwoSided.lean) for coprime pairs, `omega_twosided_ridout_nonzero` for all nonzero numerators including unreduced fractions, and `omega_S_unit_ridout` for the pure $S$-unit bound. The [axiom audit](Axioms.lean) covers all 49 public endpoints.
+The Milestone 4 endpoints are [`omega_twosided_ridout_reduced`](LemniscateDyadic/TwoSided.lean) for coprime pairs, `omega_twosided_ridout_nonzero` for all nonzero numerators including unreduced fractions, and `omega_S_unit_ridout` for the pure $S$-unit bound. The [axiom audit](Axioms.lean) lists all 62 public endpoints.
 
 ## Mathematical sources
 
@@ -26,6 +27,20 @@ The corollaries also cover $\log s_S(q_k)/\log q_k\to0$ and $v_\ell(q_k)/\log q_
 
 For $1/\Omega$, the pure-base irrationality exponent is $1$, and equal blocks satisfy the same separation inequality as for $\Omega$. For the convergents of $\Omega$, the stronger consecutive-denominator bound is $q_{k+1}s_S(|p_k|)s_S(q_k)<q_k^{1+\varepsilon}$ eventually. The supremum of real $\nu$ for which $|\Omega-u/v|<v^{-\nu}$ holds for positive $S$-units $u,v$ with arbitrarily large written denominators $v$ is zero when $S$ contains a prime. See `omega_S_unit_approximation_exponent_zero`. The Sturmian obstruction applies at every tail offset, for both rounding conventions and every irrational slope in $(0,1)$. [Reciprocal](LemniscateDyadic/Reciprocal.lean) · [Convergents](LemniscateDyadic/ConvergentDecay.lean) · [S-units](LemniscateDyadic/SUnits.lean) · [Sturmian words](LemniscateDyadic/Sturmian.lean)
 
+## Gaussian-rational Ridout for split primes
+
+For $p,q\in\mathbb Z[i]$, all heights and smooth parts use the complex modulus $\lvert z\rvert=\|z\|_{\mathbb C}=\sqrt{N(z)}$, where the algebraic norm is $N(z)=\lvert z\rvert^2$. A finite set $S$ satisfies `GaussianPrimeSet` when its members are pairwise non-associated Gaussian primes. For $z\ne0$, put $s_S(z)=\prod_{\pi\in S}\pi^{v_\pi(z)}$, so $|s_S(z)|=\prod_{\pi\in S}|\pi|^{v_\pi(z)}$. The predicate `GaussianSupported S z` says that each Gaussian prime divisor of $z$ is associated to a member of $S$.
+
+For $\varepsilon>0$ and all sufficiently large written $|q|$, the two-sided bound is $|\Omega-p/q|>|s_S(p)|\,|s_S(q)|\,|q|^{-2-\varepsilon}$. If both $p$ and $q$ are $S$-supported, the error exceeds $|q|^{-\varepsilon}$. Nonempty $S$ gives infinite families of $S$-units, while the empty set supports only Gaussian units among nonzero elements. The two-sided and $S$-unit endpoints require $p\ne0$. [Gaussian Ridout proofs](LemniscateDyadic/GaussianRidout.lean)
+
+For $\beta\in\mathbb Z[i]$ with $|\beta|>1$, the partly smooth bound applies to $q=c\beta^n$ with $|c|\le |q|^\delta$, $0\le\delta\le1$, and $\nu>1+\delta$. For pure powers the error exceeds $|\beta|^{-(1+\varepsilon)n}$ eventually and $\mu_\beta^{\mathbb Z[i]}(\Omega)=1$ with respect to the scale $|\beta|^{-n\nu}$. The partly smooth and pure-power base bounds, including the $2+i$ specialization and the multiple pure-base bound, allow all $p\in\mathbb Z[i]$, including zero. [Gaussian base proofs](LemniscateDyadic/GaussianBase.lean)
+
+The cases $S=\varnothing$, inert rational primes, $1+i$, and conjugate-closed pairs $\{\pi,\bar\pi\}$ parallel real Ridout or have comparable or weaker estimates from rational smooth parts. Selecting $S=\{2+i\}$ excludes the conjugate $2-i$. With $|2+i|=\sqrt5$, the Gaussian error exceeds $5^{-(1+\varepsilon)n/2}=|(2+i)^n|^{-1-\varepsilon}$. Rationalizing to $5^n$ and using real Ridout on the real part gives only the scale $5^{-(1+\varepsilon)n}=|(2+i)^n|^{-2-2\varepsilon}$.
+
+Writing $\beta^n=u_n+iv_n$, the Lucas-pair endpoints bound the simultaneous maximum $\max(|\Omega u_n-a|,|\Omega v_n-b|)>|\beta|^{-\varepsilon n}$ for all integers $a,b$ and all sufficiently large $n$. For $\beta=2+i$ the lower bound is $5^{-\varepsilon n/2}$. The four multiple endpoints cover $(r/s)\Omega$ for $r/s\in\mathbb Q(i)^\times$, including $i\Omega$ and $(1+i)\Omega/2$. The additive shift is fixed at zero. [Gaussian corollaries](LemniscateDyadic/GaussianCorollaries.lean)
+
+The `splitPrimeCleared` smoke check uses a toy $3\times3$ cleared minor separate from the elliptic minor selection. Its determinant is $3(2+i)$, divisible by $2+i$ and indivisible by $2-i$. The associate-class control excludes $\{2+i,1-2i\}$ from a single prime set. Section 12 of the paper lists the 13 Gaussian endpoints. [Controls](Controls.lean) · [Paper](paper/dyadic-lemniscate.pdf)
+
 Build the [TeX source](paper/dyadic-lemniscate.tex) with `tectonic paper/dyadic-lemniscate.tex`.
 
 ## Verification
@@ -34,9 +49,15 @@ The formalization and review used Dollhouse multi-agent orchestration across mul
 
 Mathematical verification of the formal theorems rests on the Lean 4 kernel and pinned, unmodified upstream dependencies. The Milestone 5C audit covered 64 declarations, including all 49 public endpoints, with exactly the standard axioms `[propext, Classical.choice, Quot.sound]` and zero `sorry`. Verification matched all 989 of 989 frozen Chudnovsky files to the pinned manifest. `lean4export` exported the endpoints and their dependencies for external kernel replay with Nanoda.
 
+The combined M5B/M5C tree lists 77 audited declarations and 62 public endpoints. Its fresh hosted build and Nanoda replay are tracked in the [checks for PR #5](https://github.com/DollhouseMCP/lemniscate-partly-smooth/pull/5/checks).
+
 ### Milestone 5A local verification
 
 Pinned Nanoda checked 123,842 declarations with zero errors. The local export SHA-256 is `0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e`. [Local replay receipt](validation/milestone5a-lean4.txt)
+
+### Milestone 5B local verification (47 endpoints, pre-M5C merge)
+
+The local build completed 5,855 Lake jobs and audited 62 declarations. Pinned Nanoda checked 124,218 declarations with zero errors and exited with code 0. [Local replay receipt](validation/milestone5b-gaussian-lean4.txt)
 
 ### Milestone 5C local verification
 
@@ -50,9 +71,10 @@ The [local replay receipt](validation/milestone5c-gem2-gem3-lean4.txt) records 5
 | 3 | [`58c0354c`](https://github.com/DollhouseMCP/lemniscate-partly-smooth/commit/58c0354c99a65a8ef858ec884b2c4020fafb6773) | [`8a34ead`](https://github.com/DollhouseMCP/lemniscate-partly-smooth/commit/8a34eade04bd6a3c0e01735ec64745788d3bc4f6) | [#48196098578](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48196098578) | 5,822 | 27 / 12 | 123,290 / 0 | `a31dca316dc7373b0516cb541ebe3b7997ee291009f5f4b4c1442d726ecf20f7` |
 | 4 | [`958bccf3`](https://github.com/DollhouseMCP/lemniscate-partly-smooth/commit/958bccf335674f095e4c6372db1e34c8d8e0f619) | [`809ede4`](https://github.com/DollhouseMCP/lemniscate-partly-smooth/commit/809ede4809c7d77695530748dfc47ddaf1788190) | [#48207503846](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48207503846) | 5,826 | 30 / 15 | 123,485 / 0 | `d4ef4fc9060c66de6e15e7871e2b8877e3280525660101df89f9d52439cb944d` |
 | 5A | `58f1e4c5` | `7c5004d` | [#48271572907](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907) ([job 148190482671](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907/job/148190482671)) | 5,842 | 49 / 34 | 123,842 / 0 | `5a18214ac522cb41c3859e1fd4ce5bcf35896bf5954fb1e7ca41c43ec4e7fac2` |
+| 5B (47 endpoints, pre-M5C merge) | `7e179ba4` | `de1c0e0` | [#48294814909](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48294814909) ([job 148271319853](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48294814909/job/148271319853)) | 5,855 | 62 / 47 | 124,218 / 0 | `d6be5a4c6276d3fff85590a11a352cb7965b9d548f9e6eaf618262e93209004b` |
 | 5C | `65124f73` | `36788bb` | [#48289997606](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606) ([job 148254643078](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606/job/148254643078)) | 5,846 | 64 / 49 | 123,906 / 0 | `a19d077435162937bfab40fd3ef38d7f7cf9218925d30b2c68b6748ac82e5f84` |
 
-The Milestone 3 and 4 hosted checkouts were GitHub test merges. Each had zero file diff against its listed proof head. Milestone 5A ran on GitHub test merge `7c5004d` for PR head `881947a8`, whose proof and replay configuration matches `58f1e4c5`. Milestone 5C ran on test merge `36788bb`, merging PR head `7d68ce9e` into `62f19f9d`. The hosted job verified the exact standard axiom set for all 64 audited declarations and matched all 989 frozen Chudnovsky files. Nanoda exited with code 0.
+The Milestone 3 and 4 hosted checkouts were GitHub test merges. Each had zero file diff against its listed proof head. Milestone 5A ran on GitHub test merge `7c5004d` for PR head `881947a8`, whose proof and replay configuration matches `58f1e4c5`. Milestone 5C ran on test merge `36788bb`, merging PR head `7d68ce9e` into `62f19f9d`. The hosted job verified the exact standard axiom set for all 64 audited declarations and matched all 989 frozen Chudnovsky files. Nanoda exited with code 0. Milestone 5B ran for 32m9s on test merge `de1c0e0`, merging `7e179ba4` into `ca796f5c`. All 62 audited declarations had the exact standard axiom set, all 989 frozen files matched, and Nanoda exited with code 0. [Hosted receipt](validation/milestone5b-gaussian-lean4.txt)
 
 ### Local replay
 
@@ -62,6 +84,7 @@ The Milestone 3 and 4 hosted checkouts were GitHub test merges. Each had zero fi
 | 3 | `0a6a610b0f180709e958d1e4e962687049add92c075c93e0ee2c79f6ecf821b4` | [Local receipt](validation/milestone3-lean4.txt) |
 | 4 | `09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907` | [Local receipt](validation/milestone4-lean4.txt) |
 | 5A | `0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e` | [Local receipt](validation/milestone5a-lean4.txt) |
+| 5B (47 endpoints, pre-M5C merge) | `5d22a3ef6140b31296ecec537aeaca172c9978bbbe8a3a0d6f6f7fe1b7f2b7fe` | [Local receipt](validation/milestone5b-gaussian-lean4.txt) |
 | 5C | `6bbf496d0d186f0cf584e97e284cc6ae9111be8e060c86eeaee087361acc5429` | [Local receipt](validation/milestone5c-gem2-gem3-lean4.txt) |
 
 The local Milestone 2 Nanoda replay reported zero typechecker errors and one pretty-printer error. The hosted replay reported zero errors.
