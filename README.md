@@ -10,8 +10,9 @@ Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$ and let $s_S(n)=\prod_{\ell\in S}\ell^{
 | 3 | The partly smooth and pure-power bounds extend to every integer base $b\ge2$, with $0\le\delta\le1$ in the partly smooth bound. The finite-$S$ denominator bound is $\lvert\Omega-p/q\rvert>s_S(q)q^{-2-\varepsilon}$ for every $\varepsilon>0$ and all integers $p$. For $S$-smooth $q$ this gives exponent $1+\varepsilon$. The fixed-base exponents and, when $S$ contains a prime, the $S$-smooth exponents are $1$ and $0$. | 8 | 12 |
 | 4 | For every finite $S$, $\varepsilon>0$, and $p\ne0$, the two-sided bound is $\lvert\Omega-p/q\rvert>s_S(\lvert p\rvert)s_S(q)q^{-2-\varepsilon}$. If both $\lvert p\rvert$ and $q$ are $S$-smooth, the error exceeds $q^{-\varepsilon}$. | 3 | 15 |
 | 5A | Formalizes all paper corollaries, including digit runs, periodic words, Yu’s equal-block estimate, continued-fraction smooth-content decay, and mixed-radix runs. Extends denominator Ridout to rational affine images and two-sided and $S$-unit Ridout to nonzero rational multiples, including the half-period. | 19 | 34 |
+| 5C | Extends two-sided and fixed-base bounds to $1/\Omega$. Bounds the next partial quotient jointly with both smooth factors of convergents. Proves divergence of fixed $S$-unit linear forms and exponent zero for $S$-unit ratios. Excludes lower and upper mechanical tails for both numbers in every base. | 15 | 49 |
 
-The Milestone 4 endpoints are [`omega_twosided_ridout_reduced`](LemniscateDyadic/TwoSided.lean) for coprime pairs, `omega_twosided_ridout_nonzero` for all nonzero numerators including unreduced fractions, and `omega_S_unit_ridout` for the pure $S$-unit bound. The [axiom audit](Axioms.lean) covers all 34 public endpoints.
+The Milestone 4 endpoints are [`omega_twosided_ridout_reduced`](LemniscateDyadic/TwoSided.lean) for coprime pairs, `omega_twosided_ridout_nonzero` for all nonzero numerators including unreduced fractions, and `omega_S_unit_ridout` for the pure $S$-unit bound. The [axiom audit](Axioms.lean) covers all 49 public endpoints.
 
 ## Mathematical sources
 
@@ -22,6 +23,8 @@ Yin-Kai Yu’s *Ridout's theorem for $\pi$* ([arXiv:2612.11441v1, §§2–4](htt
 The [paper](paper/dyadic-lemniscate.pdf) is by Mick Darling, Dollhouse Research. Lean verifies Corollary 4 for every base and its dyadic specialization and Section 8.2 uniformly in both block positions. The equal-block argument follows Yu, §5.2. [Corollary proofs](LemniscateDyadic/Corollaries.lean) · [Yu, §5.2](https://arxiv.org/html/2612.11441v1#S5.SS2)
 
 The corollaries also cover $\log s_S(q_k)/\log q_k\to0$ and $v_\ell(q_k)/\log q_k\to0$ for Mathlib’s simple continued-fraction convergents and sublogarithmic zero and maximal-digit runs for unbounded mixed radices with a subpower cofactor. The affine proofs give the finite-$S$, pure smooth, and fixed-base bounds for $u\Omega+v$ and the two-sided and $S$-unit bounds for $u\Omega$ for any nonzero rational $u$. The half-period theorem spells out the integral without the factor of two. [Affine and rational-multiple proofs](LemniscateDyadic/Affine.lean)
+
+For $1/\Omega$, the pure-base irrationality exponent is $1$, and equal blocks satisfy the same separation inequality as for $\Omega$. For the convergents of $\Omega$, the stronger consecutive-denominator bound is $q_{k+1}s_S(|p_k|)s_S(q_k)<q_k^{1+\varepsilon}$ eventually. The $S$-unit ratio exponent is the supremum over real exponents for the error $|\Omega-u/v|$ on arbitrarily large written denominators $v$. One prime in $S$ suffices. The Sturmian obstruction applies at every tail offset, for both rounding conventions and every irrational slope in $(0,1)$. [Reciprocal](LemniscateDyadic/Reciprocal.lean) · [Convergents](LemniscateDyadic/ConvergentDecay.lean) · [S-units](LemniscateDyadic/SUnits.lean) · [Sturmian words](LemniscateDyadic/Sturmian.lean)
 
 Build the [TeX source](paper/dyadic-lemniscate.tex) with `tectonic paper/dyadic-lemniscate.tex`.
 
@@ -34,6 +37,10 @@ Mathematical verification of the formal theorems rests on the Lean 4 kernel and 
 ### Milestone 5A local verification
 
 Pinned Nanoda checked 123,842 declarations with zero errors. The local export SHA-256 is `0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e`. [Local replay receipt](validation/milestone5a-lean4.txt)
+
+### Milestone 5C local verification
+
+The [local replay receipt](validation/milestone5c-gem2-gem3-lean4.txt) records the build, exact standard axiom set across all 49 endpoints, frozen-source verification, and pinned Nanoda replay.
 
 ## Hosted GitHub Actions
 

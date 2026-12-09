@@ -39,10 +39,15 @@ $\varepsilon>0$ and all sufficiently large $q$.
 When both $|p|$ and $q$ are $S$-smooth, the error exceeds
 $q^{-\varepsilon}$. The two-sided proof transfers Yu's dual row
 decompositions and valuation profiles for $\pi$ to Chudnovsky's
-elliptic interpolation minor. We extend the denominator bound to rational affine images and the
-two-sided bound to nonzero rational multiples, and derive digit-block,
-continued-fraction, and mixed-radix corollaries. Lean~4 verifies all 34 public endpoints, and Nanoda
-independently checks their exported proof dependencies.
+elliptic interpolation minor. We extend the denominator bound to
+rational affine images and the two-sided bound to nonzero rational
+multiples, and derive digit-block, continued-fraction, and mixed-radix
+corollaries. The reciprocal satisfies the same two-sided bound.
+We bound convergent smooth content jointly with the next partial
+quotient, show that fixed $S$-unit linear forms diverge, and rule
+out eventually Sturmian digits for both numbers in every base.
+Lean~4 verifies all 49 public endpoints, and Nanoda independently
+checks their exported proof dependencies.
 \end{abstract}
 
 \section{Introduction}
@@ -110,6 +115,11 @@ endpoints with their dependencies and Nanoda checks the resulting export.
 Pinned Nanoda checked 123,842 declarations with zero errors.
 The local export SHA-256 is\\
 \nolinkurl{0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e}.
+
+\paragraph{Milestone 5C local replay.}
+The Lean audit covers 64 declarations, including 49 public endpoints.
+The local receipt reports the pinned Nanoda toolchain, export digest,
+and declaration count.
 
 \paragraph{Hosted GitHub Actions.}
 The table records each proof head and the commit checked out by the
@@ -796,6 +806,138 @@ The endpoints are \nolinkurl{omega_mul_rat_twosided_ridout_nonzero},
 \nolinkurl{omega_mul_rat_twosided_ridout_reduced},
 \nolinkurl{omega_mul_rat_S_unit_ridout}, and
 \nolinkurl{omega_half_twosided_ridout}.
+
+\section{Reciprocal, convergents, and mechanical words}\label{sec:reciprocal}
+
+The substitution $u=t^4$ gives $\Omega^{-1}=2/\mathrm B(1/4,1/2)$
+by Euler's beta integral.
+The substitution $s=\sqrt2\,t/\sqrt{1+t^2}$ gives
+$\Omega=\sqrt2\,K(1/\sqrt2)$. Gauss's formula and homogeneity of the
+arithmetic-geometric mean then give
+$\Omega^{-1}=\operatorname{AGM}(1,\sqrt2)/\pi$.
+DLMF equations \href{https://dlmf.nist.gov/5.12.E1}{5.12.1} and \href{https://dlmf.nist.gov/19.8.E5}{19.8.5}.
+
+
+\begin{theorem}[Two-sided approximation of the reciprocal]
+For every finite prime set $S$ and every $\varepsilon>0$,
+all sufficiently large written denominators $q$ and all integers
+$p\ne0$ satisfy
+\[
+  \left|\Omega^{-1}-\frac pq\right|
+    >s_S(|p|)s_S(q)q^{-2-\varepsilon}.
+\]
+For two $S$-smooth entries the error exceeds $q^{-\varepsilon}$.
+The denominator-only bound also holds for $p=0$. It implies
+the partly smooth bound in each base $b\ge2$,
+$\mu_b(\Omega^{-1})=1$, and the equal-block estimate
+$L<s+\varepsilon(i+s)$ from Section~\ref{sec:equal-blocks}
+for the reciprocal.
+\end{theorem}
+
+\begin{proof}
+Put $y=p/q$ and $x=\Omega^{-1}$. If $|x-y|\ge x/2$, then
+$|y|\le3|x-y|$. The proposed right-hand side is bounded above
+by $|y|q^{-\varepsilon}$, so the inequality follows for large $q$.
+Otherwise $x/2<y<3x/2$, and
+\[
+ |x-y|=\frac{y}{\Omega}\left|\Omega-\frac qp\right|.
+\]
+Apply \eqref{eq:twosided-ridout} to the written pair $(q,p)$
+with $\varepsilon/2$. Since $p=yq$, the resulting lower bound is
+$s_S(p)s_S(q)q^{-2-\varepsilon/2}y^{-1-\varepsilon/2}/\Omega$.
+The last factor has a positive lower bound independent of $p,q$.
+The exponent slack absorbs this constant.
+The $S$-unit claim follows by the same small-error argument as for
+$\Omega$. Dropping the numerator's smooth factor gives the denominator
+bound when $p\ne0$. For $p=0$ the error is the positive constant $x$.
+The fixed-base lower bound and rounding on denominators $b^n$ give
+the exponent, and the equal-block proof uses the denominator bound.
+\end{proof}
+
+\begin{corollary}[Coupled smooth content of convergents]
+Let $p_k/q_k$ be the simple continued-fraction convergents of $\Omega$
+and let $a_{k+1}$ be the next partial quotient. For every finite prime
+set $S$ and $\varepsilon>0$, eventually
+\[
+ q_{k+1}s_S(|p_k|)s_S(q_k)<q_k^{1+\varepsilon},
+ \qquad
+ a_{k+1}s_S(|p_k|)s_S(q_k)<q_k^{\varepsilon}.
+\]
+In particular both $\log s_S(|p_k|)/\log q_k$ and
+$v_\ell(|p_k|)/\log q_k$ tend to zero, for every prime $\ell$.
+\end{corollary}
+\begin{proof}
+The convergents tend to $\Omega>0$, and $q_k\to\infty$, so the
+two-sided theorem applies eventually. Combine it with Mathlib's
+error bound $|\Omega-p_k/q_k|\le1/(q_kq_{k+1})$.
+The recurrence gives $a_{k+1}q_k\le q_{k+1}$. Since $q_{k+1}\ge q_k$,
+the first inequality also implies $s_S(|p_k|)<q_k^\varepsilon$.
+Take logarithms and then specialize to $S=\{\ell\}$ for the
+valuation limit.
+\end{proof}
+
+\begin{corollary}[$S$-unit ratios and linear forms]
+Let $S$ be a finite prime set, $a,b$ nonzero integers, and
+$\varepsilon>0$. For positive $S$-units $u,v$ with
+$H=\max(u,v)$ sufficiently large,
+\[
+        |au-bv\Omega|>H^{1-\varepsilon}.
+\]
+If $S$ contains a prime, the supremum of real $\nu$ for which
+$|\Omega-u/v|<v^{-\nu}$ holds for positive $S$-units with arbitrarily
+large written $v$ is zero.
+\end{corollary}
+\begin{proof}
+Put $y=(b/a)\Omega$ and $C=2(|y|+1)$.
+For $u>Cv$, the absolute value is at least $H/2$.
+Otherwise $v\le H\le Cv$, and the $S$-unit bound for the rational
+multiple $y$ gives $|au-bv\Omega|>|a|v^{1-\eta}$ for any fixed
+$\eta>0$ when $H$ is large. Take $0<\eta<\min(1,\varepsilon)$
+and absorb the constant. Choosing $\varepsilon<1$ proves divergence.
+For the ratio exponent, the $S$-unit bound excludes every $\nu>0$.
+For each $\nu<0$, taking $u=v=r^j$ for a prime $r\in S$ gives
+a fixed error and a right-hand side tending to infinity.
+\end{proof}
+
+\begin{theorem}[No eventually mechanical digits]
+In every integer base $b\ge2$, the fractional digits of $\Omega$ and
+$\Omega^{-1}$ have no tail equal to a lower or upper mechanical word
+of irrational slope $\alpha\in(0,1)$. This holds for every real
+intercept $\rho$, every starting index $N_0$, and any distinct
+digits $d_0,d_1$.
+\end{theorem}
+
+\begin{proof}
+For the lower word, put $t_j=j\alpha+\rho$ and use $d_0$ when
+$\lfloor t_{j+1}\rfloor=\lfloor t_j\rfloor$, and $d_1$ otherwise.
+For the upper word use ceilings. Since $\lceil t\rceil=-\lfloor-t\rfloor$,
+the second case reduces to floors with the reflected slope and intercept.
+
+Take consecutive convergents $p/s$, $p'/Q$ of $\alpha$ and put
+$\delta=s\alpha-p$. For $0<d<Q$ and $m\in\mathbb Z$ we have
+$|d\alpha-m|\ge|\delta|$. Indeed, the determinant of $(p,s),(p',Q)$
+is $\pm1$, so write $(m,d)=A(p,s)+B(p',Q)$ with integers $A,B$.
+Since $0<d<Q$, either $A\ge1$ and $B\le0$, or $A\le-1$ and $B\ge1$.
+The two convergent errors have opposite signs, so the absolute
+error of the combination is at least $|A||\delta|$. This inequality
+also holds for the reflected slope with the numerator negated.
+
+The identity $\lfloor t_{j+s}\rfloor=\lfloor t_j\rfloor+p$ fails only
+when the fractional part of $t_j$ is in the half-open exceptional
+interval at an endpoint of $[0,1)$ of length $|\delta|$. Two visits
+less than $Q$ steps apart would give $|d\alpha-m|<|\delta|$ by subtracting
+their fractional parts. If there is a visit at $j<Q$, start at $i=j+1$.
+If there is none, take $i=0$. The floor identity holds for $Q-1$
+successive indices starting at $i$, so the two digit blocks at $i$
+and $i+s$ agree for $L=Q-2$, with $i\le Q$.
+
+There are arbitrarily large $s$ with $Q\ge3s/2$. If a consecutive
+ratio is below $3/2$, the recurrence forces the following ratio above
+$3/2$. For those $s$ large enough relative to $N_0$,
+$N_0+i+s\le6(L-s)$. A mechanical tail thus produces equal blocks
+starting at $N_0+i$ and $N_0+i+s$ that violate the equal-block estimate
+with $\varepsilon=1/7$ for either number.
+\end{proof}
 
 \appendix
 \section{Constants for the numerical controls}

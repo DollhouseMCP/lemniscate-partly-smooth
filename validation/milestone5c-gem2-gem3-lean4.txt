@@ -1,0 +1,35 @@
+Lemniscate Milestone 5C Gem 2 and Gem 3 Lean 4 validation (LOCAL)
+Recorded 2026-12-09
+
+Proof and replay configuration revision
+65124f73ef03dccdee030a428c2d98ab9d6de217
+Proof base 881947a845b02ca4af19aa52cc4578d2dc81ed15
+Documentation-only target update 62f19f9d94480f2bd62661679cf40c40a3ae4aac
+
+Toolchain
+leanprover/lean4:v4.34.1
+Mathlib d13f23b723b8a846827a245b89c10fc7d3f11612
+
+Local build and controls
+All Lean verification and external replay commands ran under taskpolicy -b.
+Build completed successfully (5846 jobs).
+Lake reported 105 existing warnings from the frozen Chudnovsky snapshot.
+The project sources produced zero warnings or errors.
+Axioms.lean and Controls.lean passed with warningAsError=true.
+Verified the dependency set of 64 declarations, including 49 endpoints.
+Each audited declaration depends on exactly [propext, Classical.choice, Quot.sound].
+The project proof-source guard passed.
+PASS: 989 frozen files match SOURCE-MANIFEST.json.
+
+Independent kernel replay (LOCAL)
+Exported all 49 public endpoints, including 15 new for this milestone.
+lean4export 076e8e57707e813375e8f9da8bf989799ace9680
+Nanoda 7aa17cf6d5aca6a298db935f5a317076db2d1e25
+Exporter exit 0
+Export SHA-256 6bbf496d0d186f0cf584e97e284cc6ae9111be8e060c86eeaee087361acc5429
+Checked 123906 declarations with no errors
+Nanoda exit 0
+
+Paper build
+Tectonic 0.17.0 compiled 14 pages with zero warnings or overfull boxes.
+All pages were rendered for visual inspection.
