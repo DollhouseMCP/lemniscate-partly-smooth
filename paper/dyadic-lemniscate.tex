@@ -14,25 +14,33 @@
 \newcommand{\meanW}{\overline W_H}
 \newcommand{\Ear}{E_{\mathrm{ar}}}
 \newcommand{\Ean}{E_{\mathrm{an}}}
-\title{Dyadic approximation to the lemniscate period}
+\title{Restricted-denominator approximation to the lemniscate period}
 \author{Mick Darling\\Dollhouse Research}
-\hypersetup{pdfauthor={Mick Darling}}
+\hypersetup{
+  pdfauthor={Mick Darling},
+  pdftitle={Restricted-denominator approximation to the lemniscate period}
+}
 \date{December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$. If $0\le\delta<1$ and
-$\nu>1+\delta$, then $|\Omega-p/q|>q^{-\nu}$ for all integers $p$ and
-all sufficiently large $q=c2^n$ with $1\le c\le q^\delta$.
-The proof extracts a power of two from Chudnovsky's cleared Gaussian
-integer minor and applies his analytic estimate to the same selected
-minor at the actual approximation exponent. In particular,
-$\mu_2(\Omega)=1$ and $v_2(\Omega)=0$, and every fixed binary word can
-match its periodic repetition for only sublinear length relative to the
-starting position. The partly dyadic bound, the pure dyadic bound,
-and the two binary exponent equalities have been verified in Lean~4.
+Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$ be the lemniscate period.
+For each integer base $b\ge2$, we prove that $|\Omega-p/q|>q^{-\nu}$
+for all integers $p$ and all sufficiently large $q=cb^n$ with
+$1\le c\le q^\delta$, $0\le\delta\le1$, and $\nu>1+\delta$.
+If $s_S(n)$ denotes the part of $n$ supported on a finite prime
+set $S$, we prove the denominator bound
+$|\Omega-p/q|>s_S(q)q^{-2-\varepsilon}$ and, for $p\ne0$,
+the two-sided bound
+$|\Omega-p/q|>s_S(|p|)s_S(q)q^{-2-\varepsilon}$ for each
+$\varepsilon>0$ and all sufficiently large $q$.
+When both $|p|$ and $q$ are $S$-smooth, the error exceeds
+$q^{-\varepsilon}$. The two-sided proof transfers Yu's dual row
+decompositions and valuation profiles for $\pi$ to Chudnovsky's
+elliptic interpolation minor. Lean~4 verifies all 15 public endpoints,
+and Nanoda independently replays their exported proof dependencies.
 \end{abstract}
 
 \section{Introduction}
@@ -54,8 +62,11 @@ $\Omega$ \cite{chud}. The later work of G.~V. and D.~V. Chudnovsky treats
 ordinary exponents for real CM elliptic periods and powers of $\Omega$
 \cite{chudpowers}. The restricted-denominator question is in the
 tradition of Ridout \cite{ridout}, with the exponent conventions of
-Amou--Bugeaud and Bugeaud \cite{amou,bugeaud}. Yu used common-base
-divisibility for $\pi$ \cite{yu,yuridout}. Krisman's work on logarithms
+Amou--Bugeaud and Bugeaud \cite{amou,bugeaud}. Yin-Kai Yu used common-base divisibility for $\pi$ \cite{yu}.
+His \emph{Ridout's theorem for $\pi$} already gives two row decompositions
+of one cleared minor, the numerator tags (Taylor order, additive degree),
+and a subsequence of normalized valuation profiles
+\cite[\S\S2--4]{yuridout}. Krisman's work on logarithms
 of rationals combines that approach with moving-centre interpolation
 \cite{krisman,krismanridout}. Here the elliptic normal monomials require
 keeping their $x,y$ degrees in the arithmetic labels. Equation numbers
@@ -75,34 +86,68 @@ DollhouseMCP capabilities. The review used
 The iterative author, coordinator, and independent referee workflow
 spanned model families and platforms through OpenAI Codex, Anthropic
 Claude, and Google Antigravity. Mick Darling set the research scope and
-mathematical targets. Jarvis coordinated implementation and verification,
-and an independent referee from a different model family audited the
-proof sources, theorem statements, and continuous integration records.
+mathematical targets. A coordinator organized implementation and
+verification, and an independent referee from a different model family
+audited the proof sources, theorem statements, and continuous integration
+records.
 
-Mathematical correctness is independent of language models, agents, and
-orchestration. The Lean~4 kernel checks the formal theorems against pinned,
-unmodified upstream dependencies, including Mathlib and Chudnovsky's
-formalization. The permitted axioms are \texttt{propext},
-\texttt{Classical.choice}, and \texttt{Quot.sound}.
+The Lean~4 kernel checks the formal theorems against pinned, unmodified
+upstream dependencies, including Mathlib and Chudnovsky's formalization.
+The fetch script obtains the latter from \cite{chud} and verifies its
+pinned \nolinkurl{SOURCE-MANIFEST.json} under
+\nolinkurl{vendor/chudnovsky}. Verification matched 989 of 989 frozen
+source files. The final audit covered 30 declarations, including all
+15 public endpoints, used exactly \texttt{[propext, Classical.choice,
+Quot.sound]}, and found zero \texttt{sorry}.
+For external kernel replay, \texttt{lean4export} exports the public
+endpoints with their dependencies and Nanoda checks the resulting export.
 
-The Milestone~2 clean-room GitHub Actions hosted run
-\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48154128787}{\#48154128787}
-at commit \texttt{7bd136a2} verified all 989 of 989 frozen Chudnovsky
-source files against the pinned manifest and completed a 5,820-job Lean~4
-build. All 19 of 19 audited declarations, including the four public
-endpoints, depend only on the three standard axioms above. For independent
-kernel replay, \texttt{lean4export} exported the four endpoints and their
-dependencies, and Nanoda checked 123,217 declarations with zero errors.
-The export SHA-256 digest is
+\paragraph{Hosted GitHub Actions.}
+The table records each proof head and the commit checked out by the
+hosted job. The Milestone~3 and~4 checkouts were GitHub test merges,
+each with zero file diff against its proof head.
+
+\begin{center}
+\small
+\begin{tabular}{@{}c l l r r r r@{}}
+\hline
+Milestone & Proof head & Checkout & Lean jobs & Audited & Endpoints & Nanoda\\
+\hline
+2 & \texttt{7bd136a2} & \texttt{7bd136a2} & 5,820 & 19 & 4 & 123,217\\
+3 & \texttt{58c0354c} & \texttt{8a34ead} & 5,822 & 27 & 12 & 123,290\\
+4 & \texttt{958bccf3} & \texttt{809ede4} & 5,826 & 30 & 15 & 123,485\\
+\hline
+\end{tabular}
+\end{center}
+
+Each hosted Nanoda replay reported zero errors. The run links and
+SHA-256 digests of the hosted exports are listed below.
+
 \begin{quote}
-\texttt{5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80}.
+\small
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48154128787}{M2, run \#48154128787}\\
+\texttt{5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80}\\
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48196098578}{M3, run \#48196098578}\\
+\texttt{a31dca316dc7373b0516cb541ebe3b7997ee291009f5f4b4c1442d726ecf20f7}\\
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48207503846}{M4, run \#48207503846}\\
+\texttt{d4ef4fc9060c66de6e15e7871e2b8877e3280525660101df89f9d52439cb944d}
 \end{quote}
 
-The four replayed endpoints cover the partly dyadic and pure dyadic bounds
-and the equalities $\mu_2(\Omega)=1$ and $v_2(\Omega)=0$. The binary digit
-consequences below are derived in the text. Extension to general integer
-bases $b\ge2$ and a denominator-form Ridout bound for arbitrary finite
-prime sets $S$ are directions for further work.
+\paragraph{Local replay.}
+The local validation records give the following export SHA-256 digests.
+The local Milestone~2 record reports zero typechecker errors and one
+pretty-printer error.
+
+\begin{quote}
+\small
+M2\quad\texttt{5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80}\\
+M3\quad\texttt{0a6a610b0f180709e958d1e4e962687049add92c075c93e0ee2c79f6ecf821b4}\\
+M4\quad\texttt{09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907}
+\end{quote}
+
+The next sections give the dyadic argument and its binary digit
+consequences. Section~\ref{sec:extensions} states the extensions and
+summarizes their proofs.
 
 \section{The selected arithmetic minor}
 
@@ -145,7 +190,7 @@ The row and column sets from \src{3.5}, \src{3.6}, \src{4.3} are
  \mathcal C_H&=\{(a,b,\alpha):a\in\N,\ b\in\{0,1\},\
       \alpha\in\N^m,\ w_0(2a+3b)+W(\alpha)\le H\}.
 \end{align*}
-Set $M_H=|\mathcal R_H|$. Here $b$ is the exponent of $y$. The number base throughout is two.
+Set $M_H=|\mathcal R_H|$. Here $b$ is the exponent of $y$. The number base in the dyadic argument is two.
 For $\beta\le\alpha$ coordinatewise the literal entry of \src{4.3} is
 \begin{equation}\label{eq:entry}
  (A_H)_{(j,k,\beta),(a,b,\alpha)}
@@ -505,6 +550,123 @@ sufficiently small. The bound is uniform in the word.
 Taking $d=1$ covers both digits.
 \end{proof}
 
+\section{Arbitrary bases and finite prime sets}\label{sec:extensions}
+
+For each finite set $S$ of primes and positive integer $n$, write
+$s_S(n)=\prod_{\ell\in S}\ell^{v_\ell(n)}$. A positive integer $n$ is
+$S$-smooth if $s_S(n)=n$.
+
+\begin{theorem}[Milestone 3]
+The partly dyadic bound in Theorem~\ref{thm:main} holds with $2$
+replaced by any integer $b\ge2$ and with $0\le\delta\le1$.
+For every finite prime set $S$ and every $\varepsilon>0$, there is
+$Q\ge2$ such that for every integer $q\ge Q$ and $p\in\Z$,
+\begin{equation}\label{eq:denominator-ridout}
+  \left|\Omega-\frac pq\right|>s_S(q)q^{-2-\varepsilon}.
+\end{equation}
+\end{theorem}
+
+Taking $c=1$ gives the pure base-$b$ bound with exponent
+$1+\varepsilon$. The fixed-base exponents satisfy
+$\mu_b(\Omega)=1$ and $v_b(\Omega)=0$, with the definitions in the
+binary case applied using powers of $b$. For $S$-smooth denominators,
+\eqref{eq:denominator-ridout} gives the bound $q^{-1-\varepsilon}$.
+The corresponding exponents are $1$ and $0$ when $S$ contains a prime,
+so the smooth denominators are unbounded. These four fixed-base
+statements and four finite-$S$ statements add eight public endpoints.
+
+The denominator row decomposition works with any integer base.
+For finite $S$, a sequence of counterexamples with unbounded $q$
+has a subsequence on which the normalized prime weights
+$v_\ell(q)\log\ell/\log q$ converge for every $\ell\in S$.
+The resulting lower bounds on the individual weights supply
+prime-power factors of the same cleared determinant. The parameter
+margin uses their total weight, and the analytic estimate uses
+the actual displacement exponent.
+
+\begin{theorem}[Milestone 4]
+For every finite prime set $S$ and every $\varepsilon>0$, there is
+$Q\ge2$ such that for every integer $q\ge Q$ and every nonzero $p\in\Z$,
+\begin{equation}\label{eq:twosided-ridout}
+  \left|\Omega-\frac pq\right|>s_S(|p|)s_S(q)q^{-2-\varepsilon}.
+\end{equation}
+If both $|p|$ and $q$ are $S$-smooth, then for all sufficiently large $q$
+the error is greater than $q^{-\varepsilon}$.
+\end{theorem}
+
+The three public endpoints are \nolinkurl{omega_twosided_ridout_reduced}
+for coprime pairs, \nolinkurl{omega_twosided_ridout_nonzero} for all
+nonzero numerators, and \nolinkurl{omega_S_unit_ridout} for the pure
+$S$-unit bound. This brings the total to 15.
+
+\subsection{Transfer to the elliptic minor}
+
+Milestone~4 transfers Yu's mechanisms \cite[\S\S2--4]{yuridout} to
+the actual selected minor of Chudnovsky's elliptic interpolation matrix
+\cite[\S4]{chud}. The denominator expansion uses the elliptic column
+degrees and grid point in \eqref{eq:tag}. The numerator expansion groups
+terms by Taylor order and additive degree. The elliptic chart
+integrality and the clearing factors give both decompositions on the
+same Gaussian integer determinant.
+
+For the denominator labels, the injective pole-degree count in
+\eqref{eq:cap} bounds the number of low-weight labels. For the numerator
+labels, the cap is $(\lfloor H/v_0\rfloor+1)L_H$, since each additive
+degree of weight at most $AH$ pairs with at most
+$\lfloor H/v_0\rfloor+1$ Taylor orders. Repeated labels cancel by
+determinant alternation. The two caps therefore force sufficiently
+large total weight in the surviving assignments on each side.
+
+Along a subsequence of putative reduced counterexamples, the normalized
+valuations on the numerator and denominator both converge. They may be
+normalized by $\log q$ because the approximations tend to $\Omega>0$.
+A prime with positive limiting weight can occur on only one side,
+by coprimality. Integer B\'ezout identities persist in the Gaussian
+integers, so the divisibilities by distinct rational prime powers
+combine. The Gaussian quotient is nonzero and has modulus at least one.
+The arithmetic lower bound follows by undoing the exact clearing,
+row, and column factors of this determinant.
+
+Let $U$ be the sum of the chosen lower valuation weights on the two
+sides. The leading part of the unscaled arithmetic lower bound is
+$-1+\meanW+U(A'-\meanW)$. Since $0\le\meanW\le\theta<A'$ and $U\ge0$,
+this expression is at least $-1$, including when $U>1$. The analytic
+collision penalty exceeds $1$ plus the combined errors at the chosen
+cutoff. The displacement branch uses the gap at $\nu+U>2$.
+Both contradictions use the same selected columns.
+
+For an unreduced pair $(p,q)=k(p',q')$, the right-hand side of
+\eqref{eq:twosided-ridout} changes by the factor
+$s_S(k)^2 k^{-2-\varepsilon}\le k^{-\varepsilon}$.
+Irrationality gives a uniform positive error for the finitely many
+possible reduced denominators below the reduced theorem's threshold.
+For the pure $S$-unit endpoint, use \eqref{eq:twosided-ridout} with
+$\varepsilon/2$ and $s_S(|p|)s_S(q)=|p|q$. An approximation with error
+at most $q^{-\varepsilon}$ has $|p|/q$ bounded below by $\Omega/2$
+once $q$ is large, which yields a contradiction.
+
+\subsection{Separation of equal digit blocks}
+
+Following Yu's argument \cite[\S5.2]{yuridout},
+take $S$ to be the primes dividing a fixed base $b\ge2$. If the fractional
+digit blocks of length $L$ that start after $i$ and $i+s$ digits agree
+($i\ge0$, $s\ge1$), put
+\[
+ q=b^i(b^s-1),\qquad p=\lfloor b^{i+s}\Omega\rfloor-\lfloor b^i\Omega\rfloor.
+\]
+The fractional parts of $b^i\Omega$ and $b^{i+s}\Omega$ lie in the
+same half-open interval of width $b^{-L}$, so $|q\Omega-p|<b^{-L}$.
+Since $s_S(q)\ge b^i$ and $b^{i+s}/2\le q<b^{i+s}$,
+\eqref{eq:denominator-ridout} gives, for any $\varepsilon>0$
+and all sufficiently large $i+s$,
+\[
+ |q\Omega-p|> b^i q^{-1-\varepsilon}
+              > b^{-s-\varepsilon(i+s)}.
+\]
+It follows that $L<s+\varepsilon(i+s)$, uniformly in $i$ and $s$.
+This separation estimate follows from the Milestone~3 denominator bound
+alone and concerns the lengths of equal blocks.
+
 \appendix
 \section{Constants for the numerical controls}
 
@@ -582,8 +744,9 @@ are non-effective.
 \bibitem{yu} Y.-K. Yu, \emph{The base-$b$ irrationality exponent of
  $\pi$ is one}, \href{https://hexagonmath.org/2612.00356v3}
  {Hexagon:2612.00356v3} (2026).
-\bibitem{yuridout} Y.-K. Yu, \emph{Ridout's theorem for $\pi$},
- \href{https://hexagonmath.org/2612.00506v1}{Hexagon:2612.00506v1} (2026).
+\bibitem{yuridout} Yin-Kai Yu, \emph{Ridout's theorem for $\pi$},
+ \href{https://arxiv.org/abs/2612.11441v1}{arXiv:2612.11441v1} (2026).
+ \href{https://arxiv.org/html/2612.11441v1#S5.SS2}{Section 5.2}.
 \bibitem{krisman} S. Krisman, \emph{The base-$b$ irrationality exponent
  of the logarithm of a rational number is one},
  \href{https://hexagonmath.org/2612.00426v1}{Hexagon:2612.00426v1} (2026).
