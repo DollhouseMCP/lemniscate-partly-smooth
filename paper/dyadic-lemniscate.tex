@@ -53,8 +53,8 @@ Gaussian smooth parts and fixed-base exponent $1$ in complex modulus.
 For the split base $2+\mathrm i$, the error exceeds
 $5^{-(1+\varepsilon)n/2}$ for all Gaussian numerators and all sufficiently
 large $n$. This yields a simultaneous lower bound for the errors in
-the two coordinates of $\Omega(2+\mathrm i)^n$. The combined Lean~4
-development lists 62 public endpoints for independent Nanoda replay.
+the two coordinates of $\Omega(2+\mathrm i)^n$. Hosted Nanoda replay
+of the combined Lean~4 development verifies all 62 public endpoints.
 \end{abstract}
 
 \section{Introduction}
@@ -115,9 +115,10 @@ pinned \nolinkurl{SOURCE-MANIFEST.json} under
 source files. The Milestone~5C audit covered 64 declarations, including all
 49 public endpoints, with exactly the standard axioms
 \texttt{[propext, Classical.choice, Quot.sound]} and zero \texttt{sorry}.
-The combined Milestone~5B and~5C tree lists 77 audited declarations
-and 62 public endpoints. Its fresh hosted build and replay are tracked
-by the \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/pull/5/checks}{checks for PR~\#5}.
+The combined Milestone~5B and~5C hosted build confirmed the same
+axiom set for all 77 audited declarations and matched all 989 frozen
+files. Its Nanoda replay verifies all 62 public endpoints, with zero
+errors and exit code~0.
 For external kernel replay, \texttt{lean4export} exports the public
 endpoints with their dependencies and Nanoda checks the resulting export.
 
@@ -162,6 +163,7 @@ Milestone & Proof head & Checkout & Lean jobs & Audited & Endpoints & Nanoda\\
 5A & \texttt{58f1e4c5} & \texttt{7c5004d} & 5,842 & 49 & 34 & 123,842\\
 5B & \texttt{7e179ba4} & \texttt{de1c0e0} & 5,855 & 62 & 47 & 124,218\\
 5C & \texttt{65124f73} & \texttt{36788bb} & 5,846 & 64 & 49 & 123,906\\
+5B + 5C & \texttt{089abf24} & \texttt{34e51b9} & 5,859 & 77 & 62 & 124,280\\
 \hline
 \end{tabular}
 \end{center}
@@ -185,7 +187,10 @@ SHA-256 digests of the hosted exports are listed below.
 \texttt{d6be5a4c6276d3fff85590a11a352cb7965b9d548f9e6eaf618262e93209004b}\\
 \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606}{M5C, run \#48289997606}
 (\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606/job/148254643078}{job 148254643078})\\
-\texttt{a19d077435162937bfab40fd3ef38d7f7cf9218925d30b2c68b6748ac82e5f84}
+\texttt{a19d077435162937bfab40fd3ef38d7f7cf9218925d30b2c68b6748ac82e5f84}\\
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48302111251}{Combined M5B and M5C, run \#48302111251}
+(\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48302111251/job/148296861912}{job 148296861912})\\
+\texttt{cf22fa73c5ec837c2bd4aa35e40a0a686fd291f092566fb20755654a55b62ec7}
 \end{quote}
 
 \paragraph{Local replay.}
@@ -1046,8 +1051,13 @@ For arbitrary written fractions, see
 \nolinkurl{omega_gaussian_twosided_ridout_nonzero}.
 
 If both $p$ and $q$ are $S$-supported, \nolinkurl{omega_gaussian_S_unit_ridout} gives
-$|\Omega-p/q|>|q|^{-\varepsilon}$. Nonempty $S$ gives infinite
-families of $S$-units by taking powers of a prime in $S$.
+$|\Omega-p/q|>|q|^{-\varepsilon}$.
+In the near case $|\Omega-p/q|<\Omega/2$ we have $|p|\asymp|q|$, so
+\eqref{eq:gaussian-ridout} with $\varepsilon/2$ absorbs the comparison
+constant for large $|q|$, while the far case follows from the fixed
+lower bound $\Omega/2$.
+Nonempty $S$ gives infinite families of $S$-units by taking powers of
+a prime in $S$.
 For $S=\varnothing$, the only supported nonzero elements are units
 of modulus $1$.
 

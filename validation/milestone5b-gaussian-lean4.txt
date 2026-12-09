@@ -1,5 +1,5 @@
 Lemniscate Milestone 5B Gaussian-rational Ridout
-LOCAL validation recorded December 09, 2026
+LOCAL and HOSTED validation recorded December 09, 2026
 
 Proof and replay configuration revision
 b1d9c8aac3cf37db80730f6a22da791fbf22c79b
@@ -66,5 +66,15 @@ Nanoda checked 124,218 declarations with zero errors.
 Nanoda exit 0
 Hosted export SHA-256 d6be5a4c6276d3fff85590a11a352cb7965b9d548f9e6eaf618262e93209004b
 Local export SHA-256 (47 endpoints, pre-M5C merge) 5d22a3ef6140b31296ecec537aeaca172c9978bbbe8a3a0d6f6f7fe1b7f2b7fe
-The combined M5B/M5C tree (62 public endpoints and 77 audited declarations)
-has a separate Hosted CI build and replay on PR #5.
+
+Hosted GitHub Actions replay of combined branch (HOSTED, 62 endpoints / 77 declarations)
+Run #48302111251, job 148296861912, conclusion success (31m20s)
+https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48302111251
+https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48302111251/job/148296861912
+GitHub test merge 34e51b9 (Merge 089abf24563edfa01d9f48b8d18c1da5f992bd23 into 9ab6720d1e117e854d87b8b34bef745938d0eefc).
+Build completed successfully (5,859 Lake jobs).
+Audited 77 declarations, including all 62 public endpoints, with exactly [propext, Classical.choice, Quot.sound].
+PASS: 989/989 frozen Chudnovsky files match SOURCE-MANIFEST.json.
+Nanoda checked 124,280 declarations with zero errors.
+Nanoda exit 0
+Hosted Export SHA-256 cf22fa73c5ec837c2bd4aa35e40a0a686fd291f092566fb20755654a55b62ec7
