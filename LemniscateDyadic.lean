@@ -1,2 +1,4 @@
-import LemniscateDyadic.Spec
+import LemniscateDyadic.Affine
+import LemniscateDyadic.Corollaries
 import LemniscateDyadic.Gaussian
+import LemniscateDyadic.Spec

@@ -1,8 +1,7 @@
 import LemniscateDyadic.Spec
-import LemniscateDyadic.TwoSided
+import LemniscateDyadic
 import LemniscateDyadic.Selection
 import LemniscateDyadic.TwoSidedSmoke
-import LemniscateDyadic.GaussianCorollaries
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
@@ -482,6 +481,188 @@ example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
       (q : ℝ) ^ (-ε) <
         |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
   omega_S_unit_ridout S ε hε
+
+-- Milestone 5A statement fidelity, using only Mathlib expressions.
+local notation "digit[" b "," x "," j "]" =>
+  (⌊(b : ℝ) ^ (j + 1) * x⌋ - (b : ℤ) * ⌊(b : ℝ) ^ j * x⌋)
+local notation "radixProd[" b "," n "]" => (∏ j ∈ Finset.range n, b j)
+local notation "radixDigit[" b "," x "," j "]" =>
+  (⌊((radixProd[b, j + 1] : ℕ) : ℝ) * x⌋ - (b j : ℤ) * ⌊((radixProd[b, j] : ℕ) : ℝ) * x⌋)
+
+example :
+    Irrational (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) :=
+  omega_irrational
+
+example (S : Finset ℕ) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    Tendsto (fun k : ℕ =>
+      Real.log ((∏ r ∈ S, r ^ (x.convergent k).den.factorization r : ℕ) : ℝ) /
+        Real.log ((x.convergent k).den : ℝ)) atTop (𝓝 0) :=
+  omega_convergent_smooth_content S
+
+example (ℓ : ℕ) (hℓ : ℓ.Prime) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    Tendsto (fun k : ℕ =>
+      ((x.convergent k).den.factorization ℓ : ℝ) / Real.log ((x.convergent k).den : ℝ))
+      atTop (𝓝 0) :=
+  omega_convergent_valuation ℓ hℓ
+
+example (b : ℕ) (hb : 2 ≤ b) (ε : ℝ) (hε : 0 < ε) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ∃ N : ℕ, ∀ i s L : ℕ, 1 ≤ s → N ≤ i + s →
+      (∀ j < L, digit[b, x, i + j] = digit[b, x, i + s + j]) →
+      (L : ℝ) < s + ε * ((i + s : ℕ) : ℝ) :=
+  omega_equal_block_separation b hb ε hε
+
+example (b : ℕ) (hb : 2 ≤ b) (K : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 1 ≤ k → k ≤ K →
+      ¬ (∀ j : ℕ, j + k < ⌈ε * (n : ℝ)⌉₊ → digit[b, x, n + j] = digit[b, x, n + j + k]) :=
+  omega_fixed_period_digit_bound b hb K ε hε
+
+example (b : ℕ) (hb : 2 ≤ b) (K : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 1 ≤ k → k ≤ K →
+      ∀ w : ℕ → ℤ, Function.Periodic w k →
+        ¬ (∀ j : ℕ, j < ⌈ε * (n : ℝ)⌉₊ → digit[b, x, n + j] = w j) :=
+  omega_fixed_period_word_bound b hb K ε hε
+
+example (b : ℕ) (hb : 2 ≤ b) (ε : ℝ) (hε : 0 < ε) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+      (¬ ∀ j : ℕ, j < ⌈ε * (n : ℝ)⌉₊ → digit[b, x, n + j] = 0) ∧
+      (¬ ∀ j : ℕ, j < ⌈ε * (n : ℝ)⌉₊ → digit[b, x, n + j] = (b : ℤ) - 1) :=
+  omega_base_digit_runs b hb ε hε
+
+example (ε : ℝ) (hε : 0 < ε) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
+      (¬ ∀ j : ℕ, j < ⌈ε * (n : ℝ)⌉₊ → digit[2, x, n + j] = 0) ∧
+      (¬ ∀ j : ℕ, j < ⌈ε * (n : ℝ)⌉₊ → digit[2, x, n + j] = 1) :=
+  omega_dyadic_digit_runs ε hε
+
+example (K : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 1 ≤ k → k ≤ K →
+      ¬ (∀ j : ℕ, j + k < ⌈ε * (n : ℝ)⌉₊ → digit[2, x, n + j] = digit[2, x, n + j + k]) :=
+  omega_dyadic_fixed_period_digit_bound K ε hε
+
+example (K : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ k : ℕ, 1 ≤ k → k ≤ K →
+      ∀ w : ℕ → ℤ, Function.Periodic w k →
+        ¬ (∀ j : ℕ, j < ⌈ε * (n : ℝ)⌉₊ → digit[2, x, n + j] = w j) :=
+  omega_dyadic_fixed_period_word_bound K ε hε
+
+example (b : ℕ → ℕ) (hb : ∀ j, 2 ≤ b j) (S : Finset ℕ)
+    (hco : Tendsto (fun n : ℕ =>
+      Real.log ((radixProd[b, n] / ∏ r ∈ S, r ^ (radixProd[b, n]).factorization r : ℕ) : ℝ) /
+        Real.log ((radixProd[b, n] : ℕ) : ℝ)) atTop (𝓝 0)) (ε : ℝ) (hε : 0 < ε) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ∀ᶠ n : ℕ in atTop, ∀ L : ℕ,
+      ((∀ j < L, radixDigit[b, x, n + j] = 0) ∨
+        (∀ j < L, radixDigit[b, x, n + j] = (b (n + j) : ℤ) - 1)) →
+      Real.log (((radixProd[b, n + L] : ℕ) : ℝ) / ((radixProd[b, n] : ℕ) : ℝ)) <
+        ε * Real.log ((radixProd[b, n] : ℕ) : ℝ) :=
+  omega_unbounded_mixed_radix_runs b hb S hco ε hε
+
+example (u : ℚ) (hu : u ≠ 0) (v : ℚ)
+    (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ q : ℕ, Q ≤ q → ∀ p : ℤ,
+      ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |(u : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) +
+          v - (p : ℝ) / q| :=
+  omega_affine_partly_smooth_finite_S u hu v S ε hε
+
+example (u : ℚ) (hu : u ≠ 0) (v : ℚ)
+    (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ q : ℕ, Q ≤ q → q.primeFactors ⊆ S → ∀ p : ℤ,
+      (q : ℝ) ^ (-(1 + ε)) <
+        |(u : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) +
+          v - (p : ℝ) / q| :=
+  omega_affine_pure_smooth_finite_S u hu v S ε hε
+
+example (u : ℚ) (hu : u ≠ 0) (v : ℚ)
+    (b : ℕ) (hb : 2 ≤ b) :
+    ∀ (δ ν : ℝ), 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+      ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q c n : ℕ), Q ≤ q →
+        1 ≤ c → q = c * b ^ n → (c : ℝ) ≤ (q : ℝ) ^ δ →
+        (q : ℝ) ^ (-ν) <
+          |(u : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) +
+            v - (p : ℝ) / q| :=
+  omega_affine_partly_base u hu v b hb
+
+example (u : ℚ) (hu : u ≠ 0) (v : ℚ)
+    (b : ℕ) (hb : 2 ≤ b) :
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ p : ℤ,
+      (b : ℝ) ^ (-(1 + ε) * (n : ℝ)) <
+        |(u : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) +
+          v - (p : ℝ) / (b : ℝ) ^ n| :=
+  omega_affine_pure_base u hu v b hb
+
+example (u : ℚ) (hu : u ≠ 0)
+    (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
+      ((∏ r ∈ S, r ^ p.natAbs.factorization r : ℕ) : ℝ) *
+        ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |(u : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) - (p : ℝ) / q| :=
+  omega_mul_rat_twosided_ridout_nonzero u hu S ε hε
+
+example (u : ℚ) (hu : u ≠ 0)
+    (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 → Nat.Coprime p.natAbs q →
+      ((∏ r ∈ S, r ^ p.natAbs.factorization r : ℕ) : ℝ) *
+        ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |(u : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) - (p : ℝ) / q| :=
+  omega_mul_rat_twosided_ridout_reduced u hu S ε hε
+
+example (u : ℚ) (hu : u ≠ 0)
+    (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
+      p.natAbs.primeFactors ⊆ S → q.primeFactors ⊆ S →
+      (q : ℝ) ^ (-ε) <
+        |(u : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) - (p : ℝ) / q| :=
+  omega_mul_rat_S_unit_ridout u hu S ε hε
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
+      ((∏ r ∈ S, r ^ p.natAbs.factorization r : ℕ) : ℝ) *
+        ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |(∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / q| :=
+  omega_half_twosided_ridout S ε hε
+
+-- The first fractional digit has index zero. The two blocks of 0.1717… start at 0 and 2.
+example :
+    digit[(10 : ℕ), (17 / 99 : ℝ), (0 : ℕ)] = 1 ∧
+    digit[(10 : ℕ), (17 / 99 : ℝ), (1 : ℕ)] = 7 ∧
+    digit[(10 : ℕ), (17 / 99 : ℝ), (2 : ℕ)] = 1 ∧
+    digit[(10 : ℕ), (17 / 99 : ℝ), (3 : ℕ)] = 7 := by
+  norm_num
+
+-- Yu's numerator is the difference of the two prefixes, with denominator 10^0 (10^2 - 1).
+example :
+    (10 : ℕ) ^ 0 * (10 ^ 2 - 1) = 99 ∧
+    ⌊(10 : ℝ) ^ (2 : ℕ) * (17 / 99)⌋ - ⌊(10 : ℝ) ^ (0 : ℕ) * (17 / 99)⌋ = (17 : ℤ) := by
+  norm_num
+
+-- A maximal run can attain the endpoint of the closed approximation interval.
+example :
+    let b := fun j : ℕ => j + 2
+    radixDigit[b, (23 / 24 : ℝ), (0 : ℕ)] = 1 ∧
+    radixDigit[b, (23 / 24 : ℝ), (1 : ℕ)] = 2 ∧
+    radixDigit[b, (23 / 24 : ℝ), (2 : ℕ)] = 3 ∧
+    |(23 / 24 : ℝ) - 1| = 1 / ((radixProd[b, 3] : ℕ) : ℝ) := by
+  norm_num [Finset.prod_range_succ]
+
+-- The affine rescaling keeps the denominator positive when both the multiplier
+-- and the written numerator are negative, and includes the translation in the numerator.
+example (x : ℝ) :
+    |((-3 / 2 : ℚ) : ℝ) * x + ((1 / 7 : ℚ) : ℝ) - (-5 : ℤ) / (11 : ℝ)| =
+      (3 / 2 : ℝ) * |x - 92 / 231| := by
+  rw [← abs_of_nonneg (by norm_num : 0 ≤ (3 / 2 : ℝ)), ← abs_mul, ← abs_neg]
+  congr 1
+  norm_num
+  ring
 
 example (base : GaussianInt) (hb : 1 < ‖(base : ℂ)‖) :
     ∀ (δ ν : ℝ), 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
