@@ -33,7 +33,7 @@ Mathematical verification of the formal theorems rests on the Lean 4 kernel and 
 
 ### Milestone 5A local verification
 
-Pinned Nanoda checked 123,842 declarations with zero errors. The local export SHA-256 is `0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e`. Hosted CI replay is pending on the pull request. [Local replay receipt](validation/milestone5a-lean4.txt)
+Pinned Nanoda checked 123,842 declarations with zero errors. The local export SHA-256 is `0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e`. [Local replay receipt](validation/milestone5a-lean4.txt)
 
 ## Hosted GitHub Actions
 
@@ -42,8 +42,9 @@ Pinned Nanoda checked 123,842 declarations with zero errors. The local export SH
 | 2 | [`7bd136a2`](https://github.com/DollhouseMCP/lemniscate-partly-smooth/commit/7bd136a2e5a53a62c26ddc6735601daaed0b83b3) | [`7bd136a2`](https://github.com/DollhouseMCP/lemniscate-partly-smooth/commit/7bd136a2e5a53a62c26ddc6735601daaed0b83b3) | [#48154128787](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48154128787) | 5,820 | 19 / 4 | 123,217 / 0 | `5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80` |
 | 3 | [`58c0354c`](https://github.com/DollhouseMCP/lemniscate-partly-smooth/commit/58c0354c99a65a8ef858ec884b2c4020fafb6773) | [`8a34ead`](https://github.com/DollhouseMCP/lemniscate-partly-smooth/commit/8a34eade04bd6a3c0e01735ec64745788d3bc4f6) | [#48196098578](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48196098578) | 5,822 | 27 / 12 | 123,290 / 0 | `a31dca316dc7373b0516cb541ebe3b7997ee291009f5f4b4c1442d726ecf20f7` |
 | 4 | [`958bccf3`](https://github.com/DollhouseMCP/lemniscate-partly-smooth/commit/958bccf335674f095e4c6372db1e34c8d8e0f619) | [`809ede4`](https://github.com/DollhouseMCP/lemniscate-partly-smooth/commit/809ede4809c7d77695530748dfc47ddaf1788190) | [#48207503846](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48207503846) | 5,826 | 30 / 15 | 123,485 / 0 | `d4ef4fc9060c66de6e15e7871e2b8877e3280525660101df89f9d52439cb944d` |
+| 5A | `58f1e4c5` | `7c5004d` | [#48271572907](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907) ([job 148190482671](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907/job/148190482671)) | 5,842 | 49 / 34 | 123,842 / 0 | `5a18214ac522cb41c3859e1fd4ce5bcf35896bf5954fb1e7ca41c43ec4e7fac2` |
 
-The Milestone 3 and 4 hosted checkouts were GitHub test merges. Each had zero file diff against its listed proof head.
+The Milestone 3 and 4 hosted checkouts were GitHub test merges. Each had zero file diff against its listed proof head. Milestone 5A ran on GitHub test merge `7c5004d` for PR head `881947a8`, whose proof and replay configuration matches `58f1e4c5`.
 
 ### Local replay
 
@@ -52,6 +53,7 @@ The Milestone 3 and 4 hosted checkouts were GitHub test merges. Each had zero fi
 | 2 | `5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80` | [Local receipt](validation/dyadic-lean4.txt) |
 | 3 | `0a6a610b0f180709e958d1e4e962687049add92c075c93e0ee2c79f6ecf821b4` | [Local receipt](validation/milestone3-lean4.txt) |
 | 4 | `09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907` | [Local receipt](validation/milestone4-lean4.txt) |
+| 5A | `0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e` | [Local receipt](validation/milestone5a-lean4.txt) |
 
 The local Milestone 2 Nanoda replay reported zero typechecker errors and one pretty-printer error. The hosted replay reported zero errors.
 

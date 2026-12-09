@@ -39,9 +39,9 @@ $\varepsilon>0$ and all sufficiently large $q$.
 When both $|p|$ and $q$ are $S$-smooth, the error exceeds
 $q^{-\varepsilon}$. The two-sided proof transfers Yu's dual row
 decompositions and valuation profiles for $\pi$ to Chudnovsky's
-elliptic interpolation minor. We extend the bounds to rational affine
-images and derive digit-block, continued-fraction, and mixed-radix
-corollaries. Lean~4 verifies all 34 public endpoints, and Nanoda
+elliptic interpolation minor. We extend the denominator bound to rational affine images and the
+two-sided bound to nonzero rational multiples, and derive digit-block,
+continued-fraction, and mixed-radix corollaries. Lean~4 verifies all 34 public endpoints, and Nanoda
 independently checks their exported proof dependencies.
 \end{abstract}
 
@@ -109,13 +109,14 @@ endpoints with their dependencies and Nanoda checks the resulting export.
 \paragraph{Milestone 5A local replay.}
 Pinned Nanoda checked 123,842 declarations with zero errors.
 The local export SHA-256 is\\
-\nolinkurl{0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e}.\\
-The hosted pull-request replay is pending.
+\nolinkurl{0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e}.
 
 \paragraph{Hosted GitHub Actions.}
 The table records each proof head and the commit checked out by the
 hosted job. The Milestone~3 and~4 checkouts were GitHub test merges,
-each with zero file diff against its proof head.
+each with zero file diff against its proof head. The Milestone~5A
+test merge checked PR head \texttt{881947a8}, with proof and replay
+configuration unchanged from \texttt{58f1e4c5}.
 
 \begin{center}
 \small
@@ -126,6 +127,7 @@ Milestone & Proof head & Checkout & Lean jobs & Audited & Endpoints & Nanoda\\
 2 & \texttt{7bd136a2} & \texttt{7bd136a2} & 5,820 & 19 & 4 & 123,217\\
 3 & \texttt{58c0354c} & \texttt{8a34ead} & 5,822 & 27 & 12 & 123,290\\
 4 & \texttt{958bccf3} & \texttt{809ede4} & 5,826 & 30 & 15 & 123,485\\
+5A & \texttt{58f1e4c5} & \texttt{7c5004d} & 5,842 & 49 & 34 & 123,842\\
 \hline
 \end{tabular}
 \end{center}
@@ -140,7 +142,10 @@ SHA-256 digests of the hosted exports are listed below.
 \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48196098578}{M3, run \#48196098578}\\
 \texttt{a31dca316dc7373b0516cb541ebe3b7997ee291009f5f4b4c1442d726ecf20f7}\\
 \href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48207503846}{M4, run \#48207503846}\\
-\texttt{d4ef4fc9060c66de6e15e7871e2b8877e3280525660101df89f9d52439cb944d}
+\texttt{d4ef4fc9060c66de6e15e7871e2b8877e3280525660101df89f9d52439cb944d}\\
+\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907}{M5A, run \#48271572907}
+(\href{https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48271572907/job/148190482671}{job 148190482671})\\
+\texttt{5a18214ac522cb41c3859e1fd4ce5bcf35896bf5954fb1e7ca41c43ec4e7fac2}
 \end{quote}
 
 \paragraph{Local replay.}
@@ -152,7 +157,8 @@ pretty-printer error.
 \small
 M2\quad\texttt{5dfb5d7e604199335de566f91ab59d5b82256875b13e068fc170e3a300275e80}\\
 M3\quad\texttt{0a6a610b0f180709e958d1e4e962687049add92c075c93e0ee2c79f6ecf821b4}\\
-M4\quad\texttt{09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907}
+M4\quad\texttt{09f28d279f197939e808b6dd862113b00e41731f0de12c4f1d55913e1567c907}\\
+M5A\quad\texttt{0e953da9e57f86ffe5adcf4b9cd09b2966858e29f92ffbdb02f409f08c31af9e}
 \end{quote}
 
 The next sections give the dyadic argument and its digit
