@@ -1,6 +1,6 @@
 # Restricted-denominator approximation to the lemniscate period
 
-Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$ and let $s_S(n)=\prod_{\ell\in S}\ell^{v_\ell(n)}$ be the part of a positive integer $n$ supported on a finite set of primes $S$. The restricted-denominator bounds below use denominators as written and hold above a threshold that may depend on the parameters. The Milestone 6 LeVeque–Roth bound uses a relative-height threshold.
+Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$ and let $s_S(n)=\prod_{\ell\in S}\ell^{v_\ell(n)}$ be the part of a positive integer $n$ supported on a finite set of primes $S$. The restricted-denominator bounds use denominators as written. Milestone 6 uses a relative-height threshold for the LeVeque–Roth bound. Milestone 7 gives explicit thresholds for separated tuples.
 
 ## Theorems formalized in Lean 4
 
@@ -13,8 +13,9 @@ Let $\Omega=2\int_0^1(1-t^4)^{-1/2}\,dt$ and let $s_S(n)=\prod_{\ell\in S}\ell^{
 | 5C | Extends two-sided and fixed-base bounds to $1/\Omega$. Bounds the next partial quotient jointly with both smooth factors of convergents. Proves divergence of fixed $S$-unit linear forms and shows that the supremum of approximation exponents for written $S$-unit ratios is zero when $S$ contains a prime. Excludes lower and upper mechanical tails for both numbers in every base. | 15 | 49 |
 | 5B | Extends two-sided and $S$-unit Ridout to Gaussian rationals. Gives fixed Gaussian-base exponent $1$, simultaneous Lucas-pair non-approximation, and bounds for nonzero Gaussian-rational multiples. | 13 | 62 |
 | 6 | Gives the LeVeque–Roth lower bound for $\Omega$ over $\mathbb Q(\sqrt{2})$ with exponent $2+\varepsilon$ in relative height, or $4+2\varepsilon$ in absolute Weil height. | 3 | 65 |
+| 7 | Gives explicit Siegel–Landau separated-tuple impossibility theorems for partly smooth denominators, a dyadic benchmark, and reduced two-sided finite-$S$ approximation. | 3 | 68 |
 
-The Milestone 4 endpoints are [`omega_twosided_ridout_reduced`](LemniscateDyadic/TwoSided.lean) for coprime pairs, `omega_twosided_ridout_nonzero` for all nonzero numerators including unreduced fractions, and `omega_S_unit_ridout` for the pure $S$-unit bound. The [axiom audit](Axioms.lean) lists all 65 public endpoints.
+The Milestone 4 endpoints are [`omega_twosided_ridout_reduced`](LemniscateDyadic/TwoSided.lean) for coprime pairs, `omega_twosided_ridout_nonzero` for all nonzero numerators including unreduced fractions, and `omega_S_unit_ridout` for the pure $S$-unit bound. The [axiom audit](Axioms.lean) lists all 68 public endpoints.
 
 ## Mathematical sources
 
@@ -64,6 +65,48 @@ The proof clears one selected minor directly in $\mathbb Z[i,\sqrt{2}]$ (`Gaussi
 
 **[PROSE-ONLY] Sharpness.** Section 13 gives the elementary pigeonhole argument for infinitely many $p/q\in K_0\setminus\mathbb Q$ with $|\Omega-p/q|\ll H_{K_0}(p/q)^{-2}$. Schneider’s 1941 beta-value theorem applied to $\Omega=\tfrac12 B(1/4,1/2)$ gives $\Omega\notin K_0$, so the pigeonholed values $p-\Omega q$ are distinct. Chudnovsky’s rational exponent $\mu(\Omega)=2$ excludes an infinite rational subsequence. Lean’s `omega_irrational` only excludes $\mathbb Q$. Neither the beta-value theorem nor the ordinary exponent is a hypothesis of the three lower bounds. [Section 13](paper/dyadic-lemniscate.pdf#nameddest=section.13) · [Schneider (1941)](https://doi.org/10.1515/crll.1941.183.110)
 
+## Explicit Siegel–Landau separated-tuple bounds
+
+All three Milestone 7 results are Siegel–Landau-type separated $m$-tuple impossibility theorems. Each asserts that no ordered tuple of $m_0$ distinct rational values $p_i/q_i$, with $p_i\in\mathbb Z$ and $q_i\in\mathbb N$, meets its error inequality at every entry and satisfies the explicit thresholds $(m_0,D_0,W_0)$ or $(m_0,D_0,Q_0)$. Write $w_i=\lceil\log q_i\rceil$ with natural logarithms. In all three results the ordered separation requirement is $w_i>\max(1,D_0\prod_{j<i}w_j)$ at every index, with empty product $1$. The largest single exception still has an ineffective height cutoff $Q_0(\varepsilon)$ by the Roth–Ridout–Chudnovsky method. The auxiliary interpolation parameter $H$ remains cofinal and existential inside the proof (`cofinal_minors_at_thresholds`). All external tuple thresholds are explicit closed-form computable functions of the rational inputs and, where applicable, the finite set $S$. [Paper §14](paper/dyadic-lemniscate.pdf#nameddest=section.14)
+
+- [`omega_siegel_landau_partly_base_explicit`](LemniscateDyadic/SiegelLandau.lean) takes integer $b\ge2$ and rationals $\delta,\nu$ with $0\le\delta<1$ and $1+\delta<\nu$. It uses $\varepsilon=\nu-1-\delta$ and requires $q_i\ge2$, $\log q_i\ge W_0(\varepsilon)$, $q_i=c_i b^{n_i}$ with $c_i,n_i\in\mathbb N$ and $1\le c_i\le q_i^\delta$, and $\lvert\Omega-p_i/q_i\rvert\le q_i^{-\nu}$. The thresholds use the following formulas, with $\lceil x\rceil_+$ the ceiling in $\mathbb N$.
+
+  $$
+  \begin{aligned}
+  \operatorname{step}(\varepsilon)&=\min(\varepsilon,1)/128,\\
+  \operatorname{dimensionHalf}(\varepsilon)&=\lceil100000/\operatorname{step}(\varepsilon)^8\rceil_++1,\\
+  m_0(\varepsilon)=\operatorname{tupleLength}(\varepsilon)&=2\operatorname{dimensionHalf}(\varepsilon),\\
+  W_0(\varepsilon)=\operatorname{minWeight}(\varepsilon)&=\left\lceil
+  \frac{8\operatorname{tupleLength}(\varepsilon)+16}{\operatorname{step}(\varepsilon)^2}
+  \right\rceil_++1,\\
+  D_0(\varepsilon)&=2^{(2\operatorname{tupleLength}(\varepsilon)+20)(8\operatorname{tupleLength}(\varepsilon)+40)}.
+  \end{aligned}
+  $$
+
+- [`omega_siegel_landau_dyadic_benchmark`](LemniscateDyadic/SiegelLandau.lean) specializes to $b=2$, $\delta=0$, $\nu=2$, and $\varepsilon=1$. For $q_i=2^{n_i}$ with $n_i\in\mathbb N$, it requires $2^{3777893186295716170957848578}\le2^{n_i}$ and $\lvert\Omega-p_i/2^{n_i}\rvert\le(2^{n_i})^{-2}$. The exact constants are $m_0=14411518807585587200002$, $W_0=1888946593147858085478924289$, $Q_0=2^{3777893186295716170957848578}$, and $D_0=2^{3323069989462289682263898752418367458508801344}$. Here $Q_0=2^{2W_0}$ ensures $\log q_i\ge W_0$, and Lean writes the separation power using $\operatorname{separationPower}(n)=2^n$.
+
+- [`omega_siegel_landau_twosided_finite_S_explicit`](LemniscateDyadic/SiegelLandauProfiles.lean) takes finite $S\subset\mathbb N$ and $\varepsilon\in\mathbb Q_{>0}$. It uses $m_0=\operatorname{profileTupleLength}(S,\varepsilon)$, $W_0=\operatorname{profileMinWeight}(\varepsilon)$, and the separation factor $D_0(\operatorname{profileStep}(\varepsilon))$ from the partly smooth theorem. It requires $q_i\ge2$, $\log q_i\ge W_0$, and nonzero reduced fractions ($p_i\ne0$ and $\gcd(\lvert p_i\rvert,q_i)=1$), with $\lvert\Omega-p_i/q_i\rvert\le s_S(\lvert p_i\rvert)s_S(q_i)q_i^{-(2+\varepsilon)}$. The factors $s_S$ use $v_r(a)=0$ for nonprime $r\in S$.
+
+  $$
+  \begin{aligned}
+  \operatorname{profileStep}(\varepsilon)&=\min(\varepsilon,1)/2,\\
+  \operatorname{binResolution}(S,\varepsilon)&=\left\lceil\frac{8(|S|+1)}{\min(\varepsilon,1)}\right\rceil_++1,\\
+  \operatorname{binCount}(S,\varepsilon)&=(2\operatorname{binResolution}(S,\varepsilon)+1)^{2|S|},\\
+  \operatorname{profileTupleLength}(S,\varepsilon)&=\operatorname{binCount}(S,\varepsilon)
+    \operatorname{tupleLength}(\operatorname{profileStep}(\varepsilon)),\\
+  \operatorname{profileMinWeight}(\varepsilon)&=\operatorname{minWeight}(\operatorname{profileStep}(\varepsilon))
+    +\lceil6/\min(\varepsilon,1)\rceil_++4.
+  \end{aligned}
+  $$
+
+  For $S=\emptyset$, $\operatorname{binCount}(\emptyset,\varepsilon)=1$ and the smooth factors are $1$, giving an explicit separated-tuple Roth bound at exponent $2+\varepsilon$.
+
+**[PROSE-ONLY] Remark (Dyadic-band corollary / counting interpretation).** Sampling one distinct exception per band above $Q_0$ can occupy at most $m_0-1$ successive bands when the selected weights meet the prefix-product separation. This prevents arbitrarily long super-exponentially separated towers of exceptions. The benchmark constants $m_0\approx1.44\times10^{22}$ and $D_0\approx2^{3.32\times10^{45}}$ are unoptimized proof-friendly explicit bounds with no claim of sharpness.
+
+**Formalized.** All three rational endpoints, the explicit dimension, separation, log-weight and profile formulas, and the analytic majorants $2\le\Omega\le4$, `growthBase` $=10^{24}$, `fixedWeightCost` $\le256$, and quadratic cost $\le1000$.
+
+**Not formalized in PR #8.** Effective single-exception height cutoffs $Q_0(\varepsilon)$, real-valued $\delta,\nu,\varepsilon$ inputs to the explicit formulas, unreduced two-sided finite-$S$ tuples, explicit Siegel–Landau bounds over $\mathbb Q(\mathrm i)$ or $\mathbb Q(\sqrt{2})$, and optimized or minimal constants.
+
 Build the [TeX source](paper/dyadic-lemniscate.tex) with `tectonic paper/dyadic-lemniscate.tex`.
 
 ## Verification
@@ -71,6 +114,8 @@ Build the [TeX source](paper/dyadic-lemniscate.tex) with `tectonic paper/dyadic-
 The formalization and review used Dollhouse multi-agent orchestration across multiple AI providers (OpenAI Codex, Anthropic Claude, and Google Antigravity). The review used Dollhouse expert ensembles, including the adversarial Paper-to-Lean alignment ensemble `lean4-paper-alignment-redteam` alongside `diophantine-transcendence-referee`, `diophantine-restricted-base-audit`, `lean4-formalization-auditor`, `lean4-statement-and-axiom-audit`, and `research-claims-fact-checker`.
 
 Mathematical verification of the formal theorems rests on the Lean 4 kernel and pinned, unmodified upstream dependencies. The Milestone 5C audit covered 64 declarations, including all 49 public endpoints, with exactly the standard axioms `[propext, Classical.choice, Quot.sound]` and zero `sorry`. Verification matched all 989 of 989 frozen Chudnovsky files to the pinned manifest. `lean4export` exported the endpoints and their dependencies for external kernel replay with Nanoda.
+
+Hosted GitHub Actions Linux Run #48369844979 verified the exact axiom set `[propext, Classical.choice, Quot.sound]` for 90 audited declarations in `Axioms.lean`, including all 68 public endpoints. Milestone 7 made zero edits to `vendor/chudnovsky/` and the hosted job matched all 989 of 989 frozen files. Hosted Nanoda checked 124,945 declarations with zero errors and exited with code 0. [Hosted run](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48369844979) · [Hosted receipt](validation/milestone7-siegel-landau-lean4.txt)
 
 The integrated Milestone 6 hosted run checked exactly the same axiom set for 87 audited declarations, including all 65 public endpoints. All 989 frozen Chudnovsky files matched. Hosted Nanoda checked 124,551 declarations with zero errors and exited with code 0. [Hosted run](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024)
 
@@ -100,10 +145,13 @@ The [local replay receipt](validation/milestone5c-gem2-gem3-lean4.txt) records 5
 | 5C | `65124f73` | `36788bb` | [#48289997606](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606) ([job 148254643078](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48289997606/job/148254643078)) | 5,846 | 64 / 49 | 123,906 / 0 | `a19d077435162937bfab40fd3ef38d7f7cf9218925d30b2c68b6748ac82e5f84` |
 | 5B + 5C (combined) | `089abf24` | `34e51b9` | [#48302111251](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48302111251) ([job 148296861912](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48302111251/job/148296861912)) | 5,859 | 77 / 62 | 124,280 / 0 | `cf22fa73c5ec837c2bd4aa35e40a0a686fd291f092566fb20755654a55b62ec7` |
 | 6 (integrated, 65 endpoints) | `f5382c1a` | `40a3d66` | [#48313571024](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024) ([job 148336858226](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48313571024/job/148336858226)) | 5,906 | 87 / 65 | 124,551 / 0 | `e208a16987035d392bc1d6cfd1fa0d11304572b264bd4d7baa8dd0fe5f1b8cc9` |
+| 7 | `292bf715` | `16acd261` | [#48369844979](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48369844979) ([job 148538758621](https://github.com/DollhouseMCP/lemniscate-partly-smooth/actions/runs/48369844979/job/148538758621)) | 5,916 | 90 / 68 | 124,945 / 0 | `99e384863a2d4f8f5c7e79155079ec12b779eb7cccbc6440e5f737f4580279c5` |
 
 The Milestone 3 and 4 hosted checkouts were GitHub test merges. Each had zero file diff against its listed proof head. Milestone 5A ran on GitHub test merge `7c5004d` for PR head `881947a8`, whose proof and replay configuration matches `58f1e4c5`. Milestone 5C ran on test merge `36788bb`, merging PR head `7d68ce9e` into `62f19f9d`. The hosted job verified the exact standard axiom set for all 64 audited declarations and matched all 989 frozen Chudnovsky files. Nanoda exited with code 0. Milestone 5B ran for 32m9s on test merge `de1c0e0`, merging `7e179ba4` into `ca796f5c`. All 62 audited declarations had the exact standard axiom set, all 989 frozen files matched, and Nanoda exited with code 0. [Hosted receipt](validation/milestone5b-gaussian-lean4.txt)
 
 Milestone 6 completed successfully in 31m5s on test merge `40a3d66`, merging `f5382c1a` into `162ac3d1`. [Hosted receipt](validation/milestone6-quadratic-lean4.txt)
+
+Milestone 7 checked out test merge `16acd261`, merging `292bf715` into `7a265980`. The test merge has the same file tree as the proof head. [Hosted receipt](validation/milestone7-siegel-landau-lean4.txt)
 
 ### Local replay
 
