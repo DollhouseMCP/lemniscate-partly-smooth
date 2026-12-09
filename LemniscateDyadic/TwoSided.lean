@@ -142,19 +142,20 @@ theorem omega_twosided_ridout_nonzero (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε)
         (by simpa only [mul_comm] using hh)
     exact (not_lt_of_ge (hsep p' q' hq' (lt_of_not_ge hQ₀))) (he ▸ herr)
 
-theorem omega_S_unit_ridout (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+theorem Internal.s_unit_bound_of_twosided {x : ℝ} (hx : 0 < x) (S : Finset ℕ)
+    (hridout : ∀ η : ℝ, 0 < η → ∃ Q : ℕ, 2 ≤ Q ∧
+      ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
+        ((∏ r ∈ S, r ^ p.natAbs.factorization r : ℕ) : ℝ) *
+          ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + η)) <
+          |x - (p : ℝ) / q|)
+    (ε : ℝ) (hε : 0 < ε) :
     ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
       p.natAbs.primeFactors ⊆ S → q.primeFactors ⊆ S →
-      (q : ℝ) ^ (-ε) <
-        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| := by
-  change ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
-    p.natAbs.primeFactors ⊆ S → q.primeFactors ⊆ S →
-      (q : ℝ) ^ (-ε) < |Lemniscate.Omega - (p : ℝ) / (q : ℝ)|
-  have hΩ := Lemniscate.Omega_pos
+      (q : ℝ) ^ (-ε) < |x - (p : ℝ) / q| := by
   have he2 : 0 < ε / 2 := by positivity
-  obtain ⟨Q₀, hQ₀, hbound⟩ := omega_twosided_ridout_nonzero S (ε / 2) he2
+  obtain ⟨Q₀, hQ₀, hbound⟩ := hridout (ε / 2) he2
   obtain ⟨Q₁, hsmall⟩ := eventually_small_negative_power he2 (lt_min (by norm_num : (0 : ℝ) < 1)
-    (by linarith : 0 < Lemniscate.Omega / 2))
+    (by linarith : 0 < x / 2))
   refine ⟨max Q₀ Q₁, hQ₀.trans (le_max_left _ _), fun p q hq hp hps hqs => ?_⟩
   have hqR : 0 < (q : ℝ) := by
     exact_mod_cast (show 0 < q from zero_lt_two.trans_le (hQ₀.trans ((le_max_left _ _).trans hq)))
@@ -172,13 +173,13 @@ theorem omega_S_unit_ridout (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
     ring
   by_contra! herr
   rw [hEE] at herr
-  have hclose : |Lemniscate.Omega - (p : ℝ) / (q : ℝ)| < Lemniscate.Omega / 2 :=
+  have hclose : |x - (p : ℝ) / (q : ℝ)| < x / 2 :=
     (herr.trans (mul_le_of_le_one_left hE0.le (hE.trans_le (min_le_left _ _)).le)).trans_lt
       (hE.trans_le (min_le_right _ _))
-  have hratio : Lemniscate.Omega / 2 ≤ (p : ℝ) / (q : ℝ) :=
-    by linarith only [le_abs_self (Lemniscate.Omega - (p : ℝ) / (q : ℝ)), hclose]
+  have hratio : x / 2 ≤ (p : ℝ) / (q : ℝ) :=
+    by linarith only [le_abs_self (x - (p : ℝ) / (q : ℝ)), hclose]
   have hpR : 0 < (p : ℝ) := by
-    have hpq := (lt_div_iff₀ hqR).1 ((by linarith : 0 < Lemniscate.Omega / 2).trans_le hratio)
+    have hpq := (lt_div_iff₀ hqR).1 ((by linarith : 0 < x / 2).trans_le hratio)
     simpa only [zero_mul] using hpq
   have hrewrite : (p.natAbs : ℝ) * (q : ℝ) * (q : ℝ) ^ (-(2 + ε / 2)) =
       ((p : ℝ) / (q : ℝ)) * E := by
@@ -192,5 +193,13 @@ theorem omega_S_unit_ridout (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
   rw [hrewrite] at hb
   exact (not_lt_of_ge herr) ((mul_le_mul_of_nonneg_right
     ((hE.trans_le (min_le_right _ _)).le.trans hratio) hE0.le).trans_lt hb)
+
+theorem omega_S_unit_ridout (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
+      p.natAbs.primeFactors ⊆ S → q.primeFactors ⊆ S →
+      (q : ℝ) ^ (-ε) <
+        |2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)) - (p : ℝ) / (q : ℝ)| :=
+  Internal.s_unit_bound_of_twosided Lemniscate.Omega_pos S
+    (omega_twosided_ridout_nonzero S) ε hε
 
 end LemniscateDyadic

@@ -664,6 +664,129 @@ example (x : ℝ) :
   norm_num
   ring
 
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
+      ((∏ r ∈ S, r ^ p.natAbs.factorization r : ℕ) : ℝ) *
+        ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |(2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)))⁻¹ - (p : ℝ) / q| :=
+  omega_inv_twosided_ridout_nonzero S ε hε
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 → Nat.Coprime p.natAbs q →
+      ((∏ r ∈ S, r ^ p.natAbs.factorization r : ℕ) : ℝ) *
+        ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |(2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)))⁻¹ - (p : ℝ) / q| :=
+  omega_inv_twosided_ridout_reduced S ε hε
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q : ℕ), Q ≤ q → p ≠ 0 →
+      p.natAbs.primeFactors ⊆ S → q.primeFactors ⊆ S →
+      (q : ℝ) ^ (-ε) <
+        |(2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)))⁻¹ - (p : ℝ) / q| :=
+  omega_inv_S_unit_ridout S ε hε
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ Q : ℕ, 2 ≤ Q ∧ ∀ q : ℕ, Q ≤ q → ∀ p : ℤ,
+      ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ) * (q : ℝ) ^ (-(2 + ε)) <
+        |(2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)))⁻¹ - (p : ℝ) / q| :=
+  omega_inv_partly_smooth_finite_S S ε hε
+
+example (b : ℕ) (hb : 2 ≤ b) :
+    ∀ (δ ν : ℝ), 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+      ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q c n : ℕ), Q ≤ q →
+        1 ≤ c → q = c * b ^ n → (c : ℝ) ≤ (q : ℝ) ^ δ →
+        (q : ℝ) ^ (-ν) <
+          |(2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)))⁻¹ - (p : ℝ) / q| :=
+  omega_inv_partly_base b hb
+
+example (b : ℕ) (hb : 2 ≤ b) :
+    let x := (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)))⁻¹
+    sSup {ν : ℝ | 0 < ν ∧ ∀ N : ℕ, ∃ n : ℕ, N ≤ n ∧ ∃ p : ℤ,
+      |x - (p : ℝ) / (b : ℝ) ^ n| < (b : ℝ) ^ (-(n : ℝ) * ν)} = (1 : ℝ) :=
+  omega_inv_base_irrationality_exponent b hb
+
+example (b : ℕ) (hb : 2 ≤ b) (ε : ℝ) (hε : 0 < ε) :
+    let x := (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)))⁻¹
+    let digit := fun j : ℕ => ⌊(b : ℝ) ^ (j + 1) * x⌋ - (b : ℤ) * ⌊(b : ℝ) ^ j * x⌋
+    ∃ N : ℕ, ∀ i s L : ℕ, 1 ≤ s → N ≤ i + s →
+      (∀ j < L, digit (i + j) = digit (i + s + j)) →
+      (L : ℝ) < s + ε * ((i + s : ℕ) : ℝ) :=
+  omega_inv_equal_block_separation b hb ε hε
+
+example (S : Finset ℕ) (ε : ℝ) (hε : 0 < ε) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ∀ᶠ k : ℕ in atTop,
+      let q := (x.convergent k).den
+      let p := (x.convergent k).num
+      let sp := ((∏ r ∈ S, r ^ p.natAbs.factorization r : ℕ) : ℝ)
+      let sq := ((∏ r ∈ S, r ^ q.factorization r : ℕ) : ℝ)
+      ((x.convergent (k + 1)).den : ℝ) * sp * sq < (q : ℝ) ^ (1 + ε) ∧
+      ∃ a : ℤ, (GenContFract.of x).partDens.get? k = some (a : ℝ) ∧
+        (a : ℝ) * sp * sq < (q : ℝ) ^ ε :=
+  omega_convergent_coupled_smooth_decay S ε hε
+
+example (S : Finset ℕ) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    Tendsto (fun k : ℕ =>
+      Real.log ((∏ r ∈ S, r ^ (x.convergent k).num.natAbs.factorization r : ℕ) : ℝ) /
+        Real.log ((x.convergent k).den : ℝ)) atTop (𝓝 0) :=
+  omega_convergent_numerator_smooth_content S
+
+example (ℓ : ℕ) (hℓ : ℓ.Prime) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    Tendsto (fun k : ℕ =>
+      ((x.convergent k).num.natAbs.factorization ℓ : ℝ) / Real.log ((x.convergent k).den : ℝ))
+      atTop (𝓝 0) :=
+  omega_convergent_numerator_valuation ℓ hℓ
+
+example (S : Finset ℕ) (a b : ℤ)
+    (ha : a ≠ 0) (hb : b ≠ 0) (ε : ℝ) (hε : 0 < ε) :
+    ∃ H : ℕ, ∀ u v : ℕ, 0 < u → 0 < v → H ≤ max u v →
+      u.primeFactors ⊆ S → v.primeFactors ⊆ S →
+      ((max u v : ℕ) : ℝ) ^ (1 - ε) <
+        |(a : ℝ) * (u : ℝ) - (b : ℝ) * (v : ℝ) *
+          (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)))| :=
+  omega_S_unit_linear_form_diverges S a b ha hb ε hε
+
+example (S : Finset ℕ)
+    (hS : ∃ r ∈ S, Nat.Prime r) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    sSup {ν : ℝ | ∀ Q : ℕ, ∃ u v : ℕ, 0 < u ∧ 0 < v ∧ Q ≤ v ∧
+      u.primeFactors ⊆ S ∧ v.primeFactors ⊆ S ∧
+      |x - (u : ℝ) / (v : ℝ)| < (v : ℝ) ^ (-ν)} = 0 :=
+  omega_S_unit_approximation_exponent_zero S hS
+
+example (w : ℕ → ℤ)
+    (hsep : ∃ N : ℕ, ∀ i s L : ℕ, 1 ≤ s → N ≤ i + s →
+      (∀ j < L, w (i + j) = w (i + s + j)) →
+      (L : ℝ) < s + (1 / 7 : ℝ) * ((i + s : ℕ) : ℝ))
+    (α ρ : ℝ) (hα : Irrational α) (_hα0 : 0 < α) (_hα1 : α < 1)
+    (d₀ d₁ : ℤ) (_hd : d₀ ≠ d₁) (N₀ : ℕ) (upper : Bool) :
+    ¬ ∀ n : ℕ, w (N₀ + n) = mechanicalDigit upper α ρ d₀ d₁ n :=
+  not_eventually_sturmian_of_equal_block_separation w hsep α ρ hα _hα0 _hα1 d₀ d₁ _hd N₀ upper
+
+example (b : ℕ) (hb : 2 ≤ b)
+    (α ρ : ℝ) (hα : Irrational α) (hα0 : 0 < α) (hα1 : α < 1)
+    (d₀ d₁ : ℤ) (hd : d₀ ≠ d₁) (N₀ : ℕ) (upper : Bool) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ¬ ∀ n : ℕ, ⌊(b : ℝ) ^ (N₀ + n + 1) * x⌋ - (b : ℤ) * ⌊(b : ℝ) ^ (N₀ + n) * x⌋ =
+      mechanicalDigit upper α ρ d₀ d₁ n :=
+  omega_not_eventually_sturmian b hb α ρ hα hα0 hα1 d₀ d₁ hd N₀ upper
+
+example (b : ℕ) (hb : 2 ≤ b)
+    (α ρ : ℝ) (hα : Irrational α) (hα0 : 0 < α) (hα1 : α < 1)
+    (d₀ d₁ : ℤ) (hd : d₀ ≠ d₁) (N₀ : ℕ) (upper : Bool) :
+    let x := (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4)))⁻¹
+    ¬ ∀ n : ℕ, ⌊(b : ℝ) ^ (N₀ + n + 1) * x⌋ - (b : ℤ) * ⌊(b : ℝ) ^ (N₀ + n) * x⌋ =
+      mechanicalDigit upper α ρ d₀ d₁ n :=
+  omega_inv_not_eventually_sturmian b hb α ρ hα hα0 hα1 d₀ d₁ hd N₀ upper
+
+
+-- At an integral endpoint, the two rounding conventions can give different symbols.
+example : mechanicalDigit false (1 / 2) 0 7 8 0 = 7 ∧
+    mechanicalDigit true (1 / 2) 0 7 8 0 = 8 := by
+  norm_num [mechanicalDigit]
+
 example (base : GaussianInt) (hb : 1 < ‖(base : ℂ)‖) :
     ∀ (δ ν : ℝ), 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
       ∃ Q : ℝ, 2 ≤ Q ∧ ∀ (p q c : GaussianInt) (n : ℕ), Q ≤ ‖(q : ℂ)‖ →
