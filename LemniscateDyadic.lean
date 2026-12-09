@@ -4,5 +4,7 @@ import LemniscateDyadic.ConvergentDecay
 import LemniscateDyadic.Reciprocal
 import LemniscateDyadic.SUnits
 import LemniscateDyadic.Sturmian
+import LemniscateDyadic.Gaussian
+import LemniscateDyadic.Spec
 import LemniscateDyadic.Quadratic
 import LemniscateDyadic.QuadraticMahler
