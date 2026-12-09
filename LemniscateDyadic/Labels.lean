@@ -15,6 +15,25 @@ abbrev Label {m : ℕ} (N : ℕ) (w0 : ℝ) (w : Fin m → ℝ) (H : ℝ) :=
 def weight {m : ℕ} (w : Fin m → ℝ) (τ : Fin m → ℕ) : ℝ :=
   ∑ i, w i * τ i
 
+/-- The additive numerator degree and Taylor order determine the entire column factor. -/
+abbrev NumeratorLabel {m : ℕ} (v0 : ℝ) (w : Fin m → ℝ) (H : ℝ) :=
+  Fin (⌊H / v0⌋₊ + 1) × ↥(realWeightedSimplex w H)
+
+theorem cheap_numerator_label_card {m : ℕ} {v0 A H : ℝ} {w : Fin m → ℝ}
+    (hw : ∀ i, 0 < w i) :
+    Fintype.card {t : NumeratorLabel v0 w H // weight w t.2 ≤ A * H} ≤
+      (⌊H / v0⌋₊ + 1) * (realWeightedSimplex w (A * H)).card := by
+  classical
+  let f : {t : NumeratorLabel v0 w H // weight w t.2 ≤ A * H} →
+      Fin (⌊H / v0⌋₊ + 1) × ↥(realWeightedSimplex w (A * H)) :=
+    fun t => (t.1.1, ⟨t.1.2, (mem_realWeightedSimplex hw).2 t.2⟩)
+  have hf : Function.Injective f := by
+    intro t s h
+    have hfst := congrArg Prod.fst h
+    have hsnd := congrArg (fun z => z.2.val) h
+    exact Subtype.ext (Prod.ext hfst (Subtype.ext hsnd))
+  simpa using Fintype.card_le_of_injective f hf
+
 private theorem pole_degree_injective {a b a' b' : ℕ} (hb : b ≤ 1) (hb' : b' ≤ 1)
     (h : 2 * a + 3 * b = 2 * a' + 3 * b') : a = a' ∧ b = b' := by
   omega

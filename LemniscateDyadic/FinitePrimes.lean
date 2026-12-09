@@ -14,6 +14,9 @@ namespace LemniscateDyadic.FinitePrimes
 open Filter
 open scoped BigOperators
 
+/-- Logarithmic contribution of a single rational prime to an integer. -/
+noncomputable def valuationWeight (b n : ℕ) : ℝ := (n.factorization b : ℝ) * Real.log (b : ℝ)
+
 /-- The product of the full prime powers of `q` belonging to `S`. -/
 def smoothPart (S : Finset ℕ) (q : ℕ) : ℕ :=
   ∏ p ∈ S.filter Nat.Prime, p ^ q.factorization p
@@ -50,11 +53,11 @@ theorem smoothPart_eq_prod (S : Finset ℕ) (q : ℕ) :
   have hp' : ¬ Nat.Prime p := fun h => hnot (Finset.mem_filter.mpr ⟨hp, h⟩)
   simp [Nat.factorization_eq_zero_of_not_prime q hp']
 
-private theorem smoothPart_pos (S : Finset ℕ) (q : ℕ) : 0 < smoothPart S q := by
+theorem smoothPart_pos (S : Finset ℕ) (q : ℕ) : 0 < smoothPart S q := by
   unfold smoothPart
   exact Finset.prod_pos fun p hp => pow_pos (Finset.mem_filter.mp hp).2.pos _
 
-private theorem smoothPart_dvd (S : Finset ℕ) {q : ℕ} (hq : q ≠ 0) : smoothPart S q ∣ q := by
+theorem smoothPart_dvd (S : Finset ℕ) {q : ℕ} (hq : q ≠ 0) : smoothPart S q ∣ q := by
   have hsplit : smoothPart S q =
       ∏ p ∈ (S.filter Nat.Prime) ∩ q.primeFactors, p ^ q.factorization p := by
     unfold smoothPart
