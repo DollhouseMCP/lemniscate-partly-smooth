@@ -149,18 +149,16 @@ theorem omega_affine_pure_smooth_finite_S (u : ℚ) (hu : u ≠ 0) (v : ℚ)
   rw [he] at h
   simpa only [Lemniscate.Omega, Lemniscate.integrand] using h
 
-theorem omega_affine_partly_base (u : ℚ) (hu : u ≠ 0) (v : ℚ)
+theorem Internal.partly_base_of_denominator_bound {x : ℝ} (hridout : DenominatorRidoutBound x)
     (b : ℕ) (hb : 2 ≤ b) :
     ∀ (δ ν : ℝ), 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
       ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q c n : ℕ), Q ≤ q →
         1 ≤ c → q = c * b ^ n → (c : ℝ) ≤ (q : ℝ) ^ δ →
-        (q : ℝ) ^ (-ν) <
-          |(u : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) +
-            v - (p : ℝ) / q| := by
+        (q : ℝ) ^ (-ν) < |x - (p : ℝ) / q| := by
   intro δ ν _ _ hν
   let ε := ν - (1 + δ)
   have hε : 0 < ε := sub_pos.mpr hν
-  obtain ⟨Q, hQ2, hQ⟩ := affine_denominator_bound u hu v b.primeFactors ε hε
+  obtain ⟨Q, hQ2, hQ⟩ := hridout b.primeFactors ε hε
   refine ⟨Q, hQ2, fun p q c n hq hc hqn hco => ?_⟩
   have hb0 := zero_lt_two.trans_le hb
   have hqR : (0 : ℝ) < q := by exact_mod_cast (zero_lt_two.trans_le (hQ2.trans hq))
@@ -189,6 +187,16 @@ theorem omega_affine_partly_base (u : ℚ) (hu : u ≠ 0) (v : ℚ)
     _ ≤ (smoothPart b.primeFactors q : ℝ) * (q : ℝ) ^ (-(2 + ε)) :=
       mul_le_mul_of_nonneg_right hs' (Real.rpow_nonneg hqR.le _)
     _ < _ := hQ q hq p
+
+theorem omega_affine_partly_base (u : ℚ) (hu : u ≠ 0) (v : ℚ)
+    (b : ℕ) (hb : 2 ≤ b) :
+    ∀ (δ ν : ℝ), 0 ≤ δ → δ ≤ 1 → 1 + δ < ν →
+      ∃ Q : ℕ, 2 ≤ Q ∧ ∀ (p : ℤ) (q c n : ℕ), Q ≤ q →
+        1 ≤ c → q = c * b ^ n → (c : ℝ) ≤ (q : ℝ) ^ δ →
+        (q : ℝ) ^ (-ν) <
+          |(u : ℝ) * (2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))) +
+            v - (p : ℝ) / q| :=
+  Internal.partly_base_of_denominator_bound (affine_denominator_bound u hu v) b hb
 
 theorem omega_affine_pure_base (u : ℚ) (hu : u ≠ 0) (v : ℚ)
     (b : ℕ) (hb : 2 ≤ b) :

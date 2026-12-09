@@ -29,7 +29,7 @@ theorem omega_irrational :
 -- The continued-fraction infrastructure follows ArctanPartlySmooth/Corollaries.lean
 -- (ca538a557bfa01eb90db45198b063d0bf85ff34f).
 -- Copyright 2026 Mick Darling / Dollhouse Research. Apache-2.0.
-private theorem cf_not_terminated {x : ℝ} (hx : Irrational x) (n : ℕ) :
+theorem Internal.cf_not_terminated {x : ℝ} (hx : Irrational x) (n : ℕ) :
     ¬(GenContFract.of x).TerminatedAt n := by
   intro h
   obtain ⟨r, hr⟩ := GenContFract.exists_rat_eq_of_terminates (v := x) ⟨n, h⟩
@@ -53,14 +53,15 @@ private theorem cf_integral_contsAux (x : ℝ) (n : ℕ) :
         rw [contsAux_recurrence hs hpp hp, ha, hb]
         simp [Pair.map]
 
-private theorem cf_integral_conts (x : ℝ) (n : ℕ) :
+theorem Internal.cf_integral_conts (x : ℝ) (n : ℕ) :
     ∃ a b : ℤ, (GenContFract.of x).nums n = (a : ℝ) ∧
       (GenContFract.of x).dens n = (b : ℝ) := by
   obtain ⟨c, hc⟩ := cf_integral_contsAux x (n + 1)
   rw [← nth_cont_eq_succ_nth_contAux] at hc
   exact ⟨c.a, c.b, congrArg Pair.a hc, congrArg Pair.b hc⟩
 
-private theorem cf_den_eq {x : ℝ} (hx : Irrational x) (n : ℕ) :
+open Internal in
+theorem Internal.cf_den_eq {x : ℝ} (hx : Irrational x) (n : ℕ) :
     ((x.convergent n).den : ℝ) = (GenContFract.of x).dens n := by
   obtain ⟨a, b, ha, hb⟩ := cf_integral_conts x n
   obtain ⟨c, d, hc, hd⟩ := cf_integral_conts x (n + 1)
@@ -87,7 +88,8 @@ private theorem cf_den_eq {x : ℝ} (hx : Irrational x) (n : ℕ) :
   rw [hconv, hb]
   exact_mod_cast Rat.den_div_eq_of_coprime hpos (Int.isCoprime_iff_nat_coprime.mp hcop)
 
-private theorem convergent_den_tendsto {x : ℝ} (hx : Irrational x) :
+open Internal in
+theorem Internal.convergent_den_tendsto {x : ℝ} (hx : Irrational x) :
     Tendsto (fun n => (x.convergent n).den) atTop atTop := by
   apply tendsto_atTop.2
   intro B
@@ -99,6 +101,8 @@ private theorem convergent_den_tendsto {x : ℝ} (hx : Irrational x) :
     B ≤ n := (le_max_left _ _).trans hn
     _ ≤ Nat.fib (n + 1) := (Nat.le_fib_self ((le_max_right _ _).trans hn)).trans Nat.fib_le_fib_succ
     _ ≤ (x.convergent n).den := by exact_mod_cast h
+
+open Internal
 
 private theorem convergent_error_le {x : ℝ} (hx : Irrational x) (n : ℕ) :
     |x - ((x.convergent n).num : ℝ) / (x.convergent n).den| ≤
@@ -210,21 +214,16 @@ private theorem equal_block_error (b : ℕ) (hb : 2 ≤ b) (x : ℝ) (i s L : �
   have hu₂ := Int.lt_floor_add_one ((b : ℝ) ^ (i + L) * x)
   constructor <;> linarith only [hl₁, hu₁, hl₂, hu₂]
 
-/-- Yu §5.2. Equal blocks starting after `i` and `i+s` digits satisfy this bound
-uniformly in both starting positions. -/
-theorem omega_equal_block_separation (b : ℕ) (hb : 2 ≤ b) (ε : ℝ) (hε : 0 < ε) :
-    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+/-- The written denominator of two equal blocks yields their separation. -/
+theorem Internal.equal_block_separation {x : ℝ} (hridout : DenominatorRidoutBound x)
+    (b : ℕ) (hb : 2 ≤ b) (ε : ℝ) (hε : 0 < ε) :
     ∃ N : ℕ, ∀ i s L : ℕ, 1 ≤ s → N ≤ i + s →
       (∀ j < L, digit[b, x, i + j] = digit[b, x, i + s + j]) →
       (L : ℝ) < s + ε * ((i + s : ℕ) : ℝ) := by
-  let x := Lemniscate.Omega
-  change ∃ N : ℕ, ∀ i s L : ℕ, 1 ≤ s → N ≤ i + s →
-    (∀ j < L, digit[b, x, i + j] = digit[b, x, i + s + j]) →
-    (L : ℝ) < s + ε * ((i + s : ℕ) : ℝ)
   have hb0 := zero_lt_two.trans_le hb
   have hb1 : (1 : ℝ) < b := by exact_mod_cast (one_lt_two.trans_le hb)
   have hbR := zero_lt_one.trans hb1
-  obtain ⟨Q, _, hQ⟩ := omega_partly_smooth_finite_S b.primeFactors ε hε
+  obtain ⟨Q, _, hQ⟩ := hridout b.primeFactors ε hε
   refine ⟨2 * Q, fun i s L hs hi heq => ?_⟩
   let q := b ^ i * (b ^ s - 1)
   have hbs : 2 ≤ b ^ s := hb.trans (Nat.le_self_pow (by omega : s ≠ 0) b)
@@ -254,8 +253,6 @@ theorem omega_equal_block_separation (b : ℕ) (hb : 2 ≤ b) (ε : ℝ) (hε : 
       exact Nat.le_mul_of_pos_right _ (smoothPart_pos _ _))
   obtain ⟨p, hp⟩ := equal_block_error b hb x i s L heq
   have h := hQ q hqQ p
-  rw [← smoothPart_eq_prod] at h
-  change _ < |x - (p : ℝ) / q| at h
   have hscaled := mul_lt_mul_of_pos_right h hqR
   rw [← abs_of_pos hqR, ← abs_mul, abs_of_pos hqR] at hscaled
   have he' : (x - (p : ℝ) / q) * (q : ℝ) = (q : ℝ) * x - (p : ℝ) := by
@@ -279,6 +276,16 @@ theorem omega_equal_block_separation (b : ℕ) (hb : 2 ≤ b) (ε : ℝ) (hε : 
   have hExp := (Real.rpow_lt_rpow_left_iff hb1).mp hlower
   push_cast at hExp ⊢
   nlinarith only [hExp]
+
+/-- Yu §5.2. Equal blocks starting after `i` and `i+s` digits satisfy this bound
+uniformly in both starting positions. -/
+theorem omega_equal_block_separation (b : ℕ) (hb : 2 ≤ b) (ε : ℝ) (hε : 0 < ε) :
+    let x := 2 * (∫ t in (0 : ℝ)..1, 1 / Real.sqrt (1 - t ^ 4))
+    ∃ N : ℕ, ∀ i s L : ℕ, 1 ≤ s → N ≤ i + s →
+      (∀ j < L, digit[b, x, i + j] = digit[b, x, i + s + j]) →
+      (L : ℝ) < s + ε * ((i + s : ℕ) : ℝ) :=
+  Internal.equal_block_separation (fun S ε hε => by
+    simpa only [smoothPart_eq_prod] using omega_partly_smooth_finite_S S ε hε) b hb ε hε
 
 /-- Uniform exclusion of periodic prefixes of length `⌈ε n⌉` for periods at most `K`. -/
 theorem omega_fixed_period_digit_bound (b : ℕ) (hb : 2 ≤ b) (K : ℕ) (ε : ℝ) (hε : 0 < ε) :

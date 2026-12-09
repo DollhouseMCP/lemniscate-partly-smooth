@@ -21,7 +21,7 @@ printf 'lean4export %s\nNanoda %s\n' "$exporter_revision" "$checker_revision"
 endpoints=()
 while IFS= read -r endpoint; do
   endpoints+=("$endpoint")
-done < <(sed -nE 's/^#check (LemniscateDyadic\.omega_[[:alnum:]_]+)$/\1/p' Axioms.lean)
+done < <(sed -nE 's/^#check (LemniscateDyadic\.[[:alnum:]_]+)$/\1/p' Axioms.lean)
 test "${#endpoints[@]}" -gt 0
 printf 'Exported endpoint %s\n' "${endpoints[@]}"
 export_file="$audit_dir/lemniscate.ndjson"
